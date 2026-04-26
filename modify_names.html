@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Modify Student Details</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Modify Student Details</h1>
+    <div class="container">
+        <input type="text" id="regSearch" placeholder="Enter Registration Number"><br><br>
+        <button onclick="searchStudent()">Search</button>
+        <p id="msg" style="color:red;"></p>
+
+        <div id="editSection" style="display:none;">
+            <hr style="border-color:#333;margin:20px 0;">
+            <input type="text" id="editReg" placeholder="Reg No" readonly><br><br>
+            <input type="text" id="editName" placeholder="Full Name"><br><br>
+            <input type="text" id="editSchool" placeholder="School"><br><br>
+
+            <select id="editBranch">
+                <option value="">Select Branch</option>
+                <option>Computer Science & Engineering</option>
+                <option>Computer Science (CS & AI/ML)</option>
+                <option>Information Technology</option>
+                <option>Mechanical Engineering</option>
+                <option>Electrical Engineering</option>
+                <option>Electronics & Communication Engineering</option>
+                <option>Civil Engineering</option>
+                <option>Biotechnology</option>
+                <option>Mathematics and Computing</option>
+                <option>MBA</option>
+            </select><br><br>
+
+            <select id="editYear">
+                <option value="">Select Year</option>
+                <option value="1st">1st Year</option>
+                <option value="2nd">2nd Year</option>
+                <option value="3rd">3rd Year</option>
+                <option value="4th">4th Year</option>
+            </select><br><br>
+
+            <select id="editSemester">
+                <option value="">Select Semester</option>
+                <option value="1st">1st Sem</option>
+                <option value="2nd">2nd Sem</option>
+                <option value="3rd">3rd Sem</option>
+                <option value="4th">4th Sem</option>
+                <option value="5th">5th Sem</option>
+                <option value="6th">6th Sem</option>
+                <option value="7th">7th Sem</option>
+                <option value="8th">8th Sem</option>
+            </select><br><br>
+
+            <select id="editSection">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="NA">NA</option>
+            </select><br><br>
+
+            <button onclick="updateStudent()">Update</button>
+        </div>
+
+        <br><br>
+        <button class="back-btn" onclick="window.location.href='teacher_dashboard.html'">Back</button>
+    </div>
+</div>
+<script>
+window.onload = () => {
+    if(!sessionStorage.getItem("teacherEmail")) window.location.href="teacher_login.html";
+};
+
+async function searchStudent(){
+    const regno = document.getElementById("regSearch").value.trim();
+    const msg   = document.getElementById("msg");
+    if(!regno){ msg.innerText="Enter Reg No"; return; }
+    const res  = await fetch("http://localhost:5000/get-student",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ regno })
+    });
+    const data = await res.json();
+    if(!data.student){ msg.innerText="Student not found"; document.getElementById("editSection").style.display="none"; return; }
+    const s = data.student;
+    document.getElementById("editReg").value      = s.regno;
+    document.getElementById("editName").value     = s.name;
+    document.getElementById("editSchool").value   = s.school;
+    document.getElementById("editBranch").value   = s.branch;
+    document.getElementById("editYear").value     = s.year;
+    document.getElementById("editSemester").value = s.semester;
+    document.getElementById("editSection").value  = s.section;
+    document.getElementById("editSection").style.display = "block";
+    msg.innerText = "";
+}
+
+async function updateStudent(){
+    const res = await fetch("http://localhost:5000/modify-student",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+            regno:    document.getElementById("editReg").value,
+            name:     document.getElementById("editName").value,
+            school:   document.getElementById("editSchool").value,
+            branch:   document.getElementById("editBranch").value,
+            year:     document.getElementById("editYear").value,
+            semester: document.getElementById("editSemester").value,
+            section:  document.getElementById("editSection").value
+        })
+    });
+    const data = await res.json();
+    if(data.success){ alert("Student updated successfully!"); document.getElementById("editSection").style.display="none"; document.getElementById("regSearch").value=""; }
+    else alert("Update failed");
+}
+</script>
+</body>
+</html>

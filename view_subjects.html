@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Subjects</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        table { width:100%; border-collapse:collapse; margin-top:20px; }
+        th { background:#0575e6; color:white; padding:10px; }
+        td { padding:10px; border-bottom:1px solid #333; text-align:center; }
+    </style>
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">View Subjects</h1>
+    <div class="container">
+        <select id="branch">
+            <option value="">Select Branch</option>
+            <option>Computer Science & Engineering</option>
+            <option>Computer Science (CS & AI/ML)</option>
+            <option>Information Technology</option>
+            <option>Mechanical Engineering</option>
+            <option>Electrical Engineering</option>
+            <option>Electronics & Communication Engineering</option>
+            <option>Civil Engineering</option>
+            <option>Biotechnology</option>
+            <option>Mathematics and Computing</option>
+            <option>MBA</option>
+        </select><br><br>
+
+        <select id="semester">
+            <option value="">Select Semester</option>
+            <option value="1st">1st Sem</option>
+            <option value="2nd">2nd Sem</option>
+            <option value="3rd">3rd Sem</option>
+            <option value="4th">4th Sem</option>
+            <option value="5th">5th Sem</option>
+            <option value="6th">6th Sem</option>
+            <option value="7th">7th Sem</option>
+            <option value="8th">8th Sem</option>
+        </select><br><br>
+
+        <button onclick="loadSubjects()">View</button>
+        <div id="resultContainer"></div>
+        <br>
+        <button class="back-btn" onclick="window.location.href='course_menu.html'">Back</button>
+    </div>
+</div>
+<script>
+if(sessionStorage.getItem("adminLoggedIn") !== "true") window.location.href="admin_login.html";
+
+async function loadSubjects(){
+    const branch   = document.getElementById("branch").value;
+    const semester = document.getElementById("semester").value;
+    const container= document.getElementById("resultContainer");
+    if(!branch||!semester){ alert("Select branch and semester"); return; }
+    const res  = await fetch("http://localhost:5000/get-subjects",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ branch, semester })
+    });
+    const data = await res.json();
+    if(data.length === 0){ container.innerHTML="<p style='color:#aaa;'>No subjects found.</p>"; return; }
+    let html = `<table>
+        <thead><tr><th>#</th><th>Subject Code</th><th>Subject Name</th></tr></thead>
+        <tbody>`;
+    data.forEach((s, i) => {
+        html += `<tr><td>${i+1}</td><td>${s.code}</td><td>${s.name}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+    container.innerHTML = html;
+}
+</script>
+</body>
+</html>

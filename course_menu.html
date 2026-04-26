@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Course Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Course Management</h1>
+    <div class="container">
+        <button onclick="window.location.href='set_course_subject.html'">Set Subjects / Labs</button>
+        <br><br>
+        <button onclick="window.location.href='view_subjects.html'">View Subjects</button>
+        <br><br>
+        <button class="back-btn" onclick="window.location.href='admin_dashboard.html'">Back</button>
+    </div>
+</div>
+<script>
+if(sessionStorage.getItem("adminLoggedIn") !== "true") window.location.href="admin_login.html";
+</script>
+</body>
+</html>

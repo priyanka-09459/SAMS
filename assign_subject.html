@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Assign Subject</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .wide-container {
+            width: 90%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+        .wide-container h2, .wide-container h3 {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .wide-container input,
+        .wide-container select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+        .wide-container button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            background: linear-gradient(to right, #00f260, #0575e6);
+            color: white;
+            transition: 0.3s ease;
+        }
+        .wide-container button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+        .wide-container .back-btn {
+            background: transparent;
+            border: 1px solid #555;
+            color: #aaa;
+        }
+        .wide-container .back-btn:hover {
+            background: rgba(255,255,255,0.05);
+            color: white;
+        }
+        /* Subject selector box */
+        .subject-selector {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .subject-name-display {
+            background: rgba(5,117,230,0.15);
+            border: 1px solid #0575e6;
+            border-radius: 8px;
+            padding: 12px 15px;
+            color: white;
+            font-size: 14px;
+            margin: 10px 0;
+            min-height: 42px;
+            display: none;
+        }
+        /* Added subjects list */
+        .added-subject-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            color: white;
+            font-size: 14px;
+        }
+        .added-subject-row .subj-info { flex: 1; }
+        .added-subject-row .subj-code { color: #0575e6; font-weight: bold; font-size: 13px; }
+        .added-subject-row .subj-name { color: #ddd; }
+        .remove-btn {
+            background: #ff1744;
+            padding: 5px 12px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            width: auto;
+            margin: 0;
+        }
+        .remove-btn:hover { background: #d50000; }
+        .assigned-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #444;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+        #subjectSection { display: none; }
+        #addedList { margin-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Assign Subject to Teacher</h1>
+    <div class="wide-container">
+
+        <!-- Teacher Info -->
+        <div class="info-box" id="teacherInfoBox">Loading teacher info...</div>
+
+        <!-- Step 1: Select Class -->
+        <div id="filterSection">
+            <h3>Step 1 — Select Class</h3>
+
+            <input type="text" id="school" placeholder="School (e.g. SOET)">
+
+            <select id="branch">
+                <option value="">Select Branch</option>
+                <option>Computer Science & Engineering</option>
+                <option>Computer Science (CS & AI/ML)</option>
+                <option>Information Technology</option>
+                <option>Mechanical Engineering</option>
+                <option>Electrical Engineering</option>
+                <option>Electronics & Communication Engineering</option>
+                <option>Civil Engineering</option>
+                <option>Biotechnology</option>
+                <option>Mathematics and Computing</option>
+                <option>MBA</option>
+            </select>
+
+            <select id="year">
+                <option value="">Select Year</option>
+                <option value="1st">1st Year</option>
+                <option value="2nd">2nd Year</option>
+                <option value="3rd">3rd Year</option>
+                <option value="4th">4th Year</option>
+            </select>
+
+            <select id="semester">
+                <option value="">Select Semester</option>
+                <option value="1st">1st Sem</option>
+                <option value="2nd">2nd Sem</option>
+                <option value="3rd">3rd Sem</option>
+                <option value="4th">4th Sem</option>
+                <option value="5th">5th Sem</option>
+                <option value="6th">6th Sem</option>
+                <option value="7th">7th Sem</option>
+                <option value="8th">8th Sem</option>
+            </select>
+
+            <select id="section">
+                <option value="">Select Section</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="NA">NA</option>
+            </select>
+
+            <button onclick="loadSubjects()">Proceed</button>
+        </div>
+
+        <!-- Step 2: Select Subject from Dropdown -->
+        <div id="subjectSection">
+            <hr style="border-color:#333; margin:20px 0;">
+            <h3>Step 2 — Select Subject</h3>
+            <p id="classInfo" style="color:#aaa; font-size:13px; text-align:center; margin-bottom:15px;"></p>
+
+            <div class="subject-selector">
+                <!-- Subject Code Dropdown -->
+                <label style="color:#aaa; font-size:13px;">Select Subject Code</label>
+                <select id="subjectCodeDropdown" onchange="onSubjectSelect()">
+                    <option value="">-- Select Subject Code --</option>
+                </select>
+
+                <!-- Auto-filled Subject Name -->
+                <label style="color:#aaa; font-size:13px;">Subject Name (auto-filled)</label>
+                <div class="subject-name-display" id="subjectNameDisplay"></div>
+
+                <!-- Add button -->
+                <button onclick="addToList()">+ Add This Subject</button>
+            </div>
+
+            <!-- Added subjects preview -->
+            <div id="addedSection" style="display:none;">
+                <h3>Subjects to be Assigned</h3>
+                <div id="addedList"></div>
+                <button onclick="saveAssignment()">✅ Save Assignment</button>
+            </div>
+
+            <p id="msg" style="margin-top:10px; text-align:center;"></p>
+            <button onclick="resetSection()" class="back-btn">← Change Class</button>
+        </div>
+
+        <!-- Currently Assigned Subjects -->
+        <div class="assigned-box">
+            <h3 style="text-align:center; margin-bottom:15px;">Currently Assigned Subjects</h3>
+            <div id="assignedList"><p style="color:#aaa; text-align:center;">No subjects assigned yet.</p></div>
+        </div>
+
+        <br>
+        <button class="back-btn" onclick="window.location.href='modify_teacher.html'">Back</button>
+    </div>
+</div>
+<script>
+if(sessionStorage.getItem("adminLoggedIn") !== "true") window.location.href = "admin_login.html";
+
+const teacherEmail = sessionStorage.getItem("assignTeacherEmail");
+const teacherName  = sessionStorage.getItem("assignTeacherName");
+
+let availableSubjects = [];  // subjects from DB
+let subjectsToAssign  = [];  // subjects selected to assign
+let currentClass      = {};
+
+window.onload = () => {
+    if(!teacherEmail){ window.location.href = "modify_teacher.html"; return; }
+    document.getElementById("teacherInfoBox").innerHTML =
+        `<b>Teacher:</b> ${teacherName || "-"} &nbsp;|&nbsp; <b>Email:</b> ${teacherEmail}`;
+    loadAssignedSubjects();
+};
+
+// Step 1: Load subjects from DB for selected class
+async function loadSubjects(){
+    const branch   = document.getElementById("branch").value;
+    const semester = document.getElementById("semester").value;
+    const section  = document.getElementById("section").value;
+
+    if(!branch || !semester || !section){
+        alert("Please select Branch, Semester and Section");
+        return;
+    }
+
+    currentClass = {
+        school:   document.getElementById("school").value.trim(),
+        branch,
+        year:     document.getElementById("year").value,
+        semester,
+        section
+    };
+
+    const res  = await fetch("http://localhost:5000/get-subjects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ branch, semester })
+    });
+    availableSubjects = await res.json();
+
+    if(availableSubjects.length === 0){
+        alert(`No subjects found for ${branch} - ${semester}.\nAsk Admin to set subjects first.`);
+        return;
+    }
+
+    // Populate subject code dropdown
+    const dropdown = document.getElementById("subjectCodeDropdown");
+    dropdown.innerHTML = `<option value="">-- Select Subject Code --</option>`;
+    availableSubjects.forEach((s, i) => {
+        dropdown.innerHTML += `<option value="${i}">${s.code}</option>`;
+    });
+
+    document.getElementById("classInfo").innerText =
+        `Branch: ${branch}  |  Semester: ${semester}  |  Section: ${section}`;
+
+    // Reset
+    subjectsToAssign = [];
+    document.getElementById("addedList").innerHTML = "";
+    document.getElementById("addedSection").style.display = "none";
+    document.getElementById("subjectNameDisplay").style.display = "none";
+    document.getElementById("subjectNameDisplay").innerText = "";
+    document.getElementById("msg").innerText = "";
+
+    document.getElementById("subjectSection").style.display = "block";
+    document.getElementById("filterSection").style.display  = "none";
+}
+
+// When subject code is selected — auto fill subject name
+function onSubjectSelect(){
+    const index   = document.getElementById("subjectCodeDropdown").value;
+    const display = document.getElementById("subjectNameDisplay");
+
+    if(index === ""){
+        display.style.display = "none";
+        display.innerText = "";
+        return;
+    }
+
+    const subject = availableSubjects[parseInt(index)];
+    display.innerText     = `📚 ${subject.name}`;
+    display.style.display = "block";
+}
+
+// Add selected subject to the list
+function addToList(){
+    const msg   = document.getElementById("msg");
+    const index = document.getElementById("subjectCodeDropdown").value;
+
+    if(index === ""){
+        msg.style.color = "#ff1744";
+        msg.innerText   = "Please select a subject code first";
+        return;
+    }
+
+    const subject = availableSubjects[parseInt(index)];
+
+    // Check if already added
+    const alreadyAdded = subjectsToAssign.find(s => s.code === subject.code);
+    if(alreadyAdded){
+        msg.style.color = "#ff1744";
+        msg.innerText   = `"${subject.code}" is already added`;
+        return;
+    }
+
+    subjectsToAssign.push({ code: subject.code, name: subject.name });
+    msg.innerText = "";
+
+    // Reset dropdown and name display
+    document.getElementById("subjectCodeDropdown").value = "";
+    document.getElementById("subjectNameDisplay").style.display = "none";
+    document.getElementById("subjectNameDisplay").innerText = "";
+
+    renderAddedList();
+}
+
+// Render the list of subjects to be assigned
+function renderAddedList(){
+    const list = document.getElementById("addedList");
+
+    if(subjectsToAssign.length === 0){
+        list.innerHTML = "";
+        document.getElementById("addedSection").style.display = "none";
+        return;
+    }
+
+    let html = "";
+    subjectsToAssign.forEach((s, i) => {
+        html += `
+            <div class="added-subject-row">
+                <div class="subj-info">
+                    <div class="subj-code">${s.code}</div>
+                    <div class="subj-name">${s.name}</div>
+                </div>
+                <button class="remove-btn" onclick="removeFromList(${i})">Remove</button>
+            </div>`;
+    });
+
+    list.innerHTML = html;
+    document.getElementById("addedSection").style.display = "block";
+}
+
+// Remove subject from pending list
+function removeFromList(index){
+    subjectsToAssign.splice(index, 1);
+    renderAddedList();
+}
+
+// Save all selected subjects to DB
+async function saveAssignment(){
+    const msg = document.getElementById("msg");
+
+    if(subjectsToAssign.length === 0){
+        msg.style.color = "#ff1744";
+        msg.innerText   = "Please add at least one subject";
+        return;
+    }
+
+    const res  = await fetch("http://localhost:5000/assign-subject", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            teacherEmail,
+            teacherName: teacherName || "",
+            school:   currentClass.school,
+            branch:   currentClass.branch,
+            year:     currentClass.year,
+            semester: currentClass.semester,
+            section:  currentClass.section,
+            subjects: subjectsToAssign
+        })
+    });
+    const data = await res.json();
+
+    if(data.success){
+        msg.style.color = "#00e676";
+        msg.innerText   = `✅ ${subjectsToAssign.length} subject(s) assigned successfully!`;
+        subjectsToAssign = [];
+        renderAddedList();
+        loadAssignedSubjects();
+    } else {
+        msg.style.color = "#ff1744";
+        msg.innerText   = "❌ Failed to assign subjects";
+    }
+}
+
+// Load already assigned subjects table
+async function loadAssignedSubjects(){
+    const box = document.getElementById("assignedList");
+    const res  = await fetch("http://localhost:5000/get-teacher-subjects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: teacherEmail })
+    });
+    const data = await res.json();
+
+    if(data.subjects.length === 0){
+        box.innerHTML = "<p style='color:#aaa; text-align:center;'>No subjects assigned yet.</p>";
+        return;
+    }
+
+    let html = `<table>
+        <thead><tr>
+            <th>Branch</th><th>Semester</th><th>Section</th>
+            <th>Code</th><th>Subject</th><th>Action</th>
+        </tr></thead><tbody>`;
+
+    data.subjects.forEach(s => {
+        html += `<tr>
+            <td>${s.branch}</td>
+            <td>${s.semester}</td>
+            <td>${s.section}</td>
+            <td>${s.subject_code}</td>
+            <td>${s.subject_name}</td>
+            <td><button class="remove-btn" onclick="removeSubject(${s.id})">Remove</button></td>
+        </tr>`;
+    });
+
+    html += `</tbody></table>`;
+    box.innerHTML = html;
+}
+
+async function removeSubject(id){
+    if(!confirm("Remove this subject?")) return;
+    const res  = await fetch("http://localhost:5000/remove-teacher-subject", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+    });
+    const data = await res.json();
+    if(data.success) loadAssignedSubjects();
+    else alert("Failed to remove subject");
+}
+
+function resetSection(){
+    document.getElementById("subjectSection").style.display = "none";
+    document.getElementById("filterSection").style.display  = "block";
+    subjectsToAssign  = [];
+    availableSubjects = [];
+    currentClass      = {};
+}
+</script>
+</body>
+</html>

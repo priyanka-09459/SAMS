@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Register - Verify</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Student Registration</h1>
+    <div class="container">
+        <h2>Step 1: Verify Identity</h2>
+        <br>
+        <input type="email" id="email" placeholder="College Email ID"><br><br>
+        <input type="text" id="tid" placeholder="Transaction ID"><br><br>
+        <p id="msg" style="color:red;"></p>
+        <button onclick="verify()">Verify</button>
+        <br><br>
+        <button class="back-btn" onclick="window.location.href='index.html'">Back</button>
+    </div>
+</div>
+<script>
+async function verify(){
+    const email = document.getElementById("email").value.trim();
+    const tid = document.getElementById("tid").value.trim();
+    const msg = document.getElementById("msg");
+    if(!email || !tid){ msg.innerText = "Please fill all fields"; return; }
+    const res = await fetch("http://localhost:5000/verify-payment", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ email, tid })
+    });
+    const data = await res.json();
+    if(data.success){
+        sessionStorage.setItem("regEmail", email);
+        window.location.href = "student_register_details.html";
+    } else {
+        msg.innerText = "Email or Transaction ID not found. Contact Admin.";
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Admin Login</h1>
+    <div class="container">
+        <input type="text"     id="username" placeholder="Username"><br><br>
+        <input type="password" id="password" placeholder="Password"><br><br>
+        <p id="msg" style="color:red;"></p>
+        <button onclick="login()">Login</button>
+        <br><br>
+        <button class="back-btn" onclick="window.location.href='index.html'">Back</button>
+    </div>
+</div>
+<script>
+async function login(){
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const msg = document.getElementById("msg");
+    if(!username||!password){ msg.innerText="Fill all fields"; return; }
+    const res  = await fetch("http://localhost:5000/admin-login",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if(data.success){
+        sessionStorage.setItem("adminLoggedIn","true");
+        window.location.href = "admin_dashboard.html";
+    } else {
+        msg.innerText = "Invalid username or password";
+    }
+}
+</script>
+</body>
+</html>

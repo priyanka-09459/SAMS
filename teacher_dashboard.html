@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SAMS — Teacher Dashboard</title>
+<style>
+
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',Arial,sans-serif; }
+body { background: linear-gradient(135deg,#141e30,#243b55); min-height:100vh; display:flex; color:white; overflow:hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+    width: 240px;
+    min-width: 240px;
+    height: 100vh;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(18px);
+    border-right: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: fixed;
+    left: 0; top: 0;
+    z-index: 100;
+    overflow-y: auto;
+}
+.sidebar-header {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: rgba(5,117,230,0.18);
+}
+.sidebar-logo {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 1px;
+}
+.sidebar-role {
+    font-size: 11px;
+    color: #7ec8ff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 3px;
+}
+.sidebar-user {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 6px;
+    word-break: break-all;
+}
+.sidebar-section {
+    padding: 14px 20px 4px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 20px;
+    cursor: pointer;
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.7);
+    border-left: 3px solid transparent;
+    transition: all 0.18s;
+    user-select: none;
+}
+.nav-item:hover {
+    background: rgba(255,255,255,0.06);
+    color: white;
+}
+.nav-item.active {
+    background: rgba(5,117,230,0.22);
+    border-left-color: #0575e6;
+    color: white;
+    font-weight: 600;
+}
+.nav-item .nav-icon { font-size: 16px; width: 22px; text-align:center; flex-shrink:0; }
+.sidebar-footer {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+.logout-btn {
+    width: 100%;
+    padding: 10px;
+    background: rgba(255,23,68,0.15);
+    border: 1px solid rgba(255,23,68,0.35);
+    border-radius: 8px;
+    color: #ff6b6b;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.logout-btn:hover { background: rgba(255,23,68,0.3); color: white; }
+
+/* ── MAIN CONTENT AREA ── */
+.main-area {
+    margin-left: 240px;
+    flex: 1;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 32px;
+}
+.panel { display: none; animation: fadeIn 0.25s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+/* ── PANEL CARD ── */
+.card {
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+    max-width: 800px;
+}
+.card-wide { max-width: 100%; }
+.panel-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 22px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.panel-title span { font-size: 26px; }
+
+/* ── FORM ELEMENTS ── */
+input, select, textarea {
+    width: 100%;
+    padding: 10px 14px;
+    margin: 6px 0 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.07);
+    color: white;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+}
+input:focus, select:focus { border-color: #0575e6; }
+input::placeholder { color: rgba(255,255,255,0.35); }
+select option { background: #1e2d45; color: white; }
+label { font-size: 13px; color: rgba(255,255,255,0.65); display: block; margin-top: 6px; }
+
+/* ── BUTTONS ── */
+.btn {
+    display: inline-block;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    margin: 4px 6px 4px 0;
+}
+.btn-primary { background: linear-gradient(to right,#0575e6,#00c6ff); color: white; }
+.btn-success { background: linear-gradient(to right,#00f260,#0575e6); color: white; }
+.btn-danger  { background: rgba(255,23,68,0.2); border: 1px solid rgba(255,23,68,0.4); color: #ff6b6b; }
+.btn-grey    { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #aaa; }
+.btn:hover   { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+
+/* ── TABLES ── */
+.tbl-wrap { overflow-x: auto; border-radius: 10px; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; color: white; min-width: 500px; }
+th { background: #0575e6; padding: 11px 12px; text-align: left; font-size: 13px; }
+td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+tr:hover td { background: rgba(5,117,230,0.12); }
+
+/* ── MISC ── */
+.msg { font-size: 13px; margin: 8px 0; padding: 8px 12px; border-radius: 7px; }
+.msg.ok  { background: rgba(0,230,118,0.12); border:1px solid rgba(0,230,118,0.3); color: #00e676; }
+.msg.err { background: rgba(255,23,68,0.12);  border:1px solid rgba(255,23,68,0.3);  color: #ff6b6b; }
+.badge-ok  { color: #00e676; font-weight:700; }
+.badge-err { color: #ff1744; font-weight:700; }
+.badge-grey{ color: #aaa;    font-weight:700; }
+.info-box {
+    background: rgba(5,117,230,0.1); border:1px solid rgba(5,117,230,0.3);
+    border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;
+    color: #aae0ff; font-size: 13px; line-height: 1.7;
+}
+hr.sep { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 20px 0; }
+.progress-bar-bg   { background:#333; border-radius:10px; height:10px; width:90px; display:inline-block; }
+.progress-bar-fill { height:10px; border-radius:10px; }
+.pb-red  { background: #ff1744; }
+.pb-green{ background: #00e676; }
+.pb-blue { background: #0575e6; }
+.pb-grey { background: #555; }
+.warn-box {
+    background: rgba(255,23,68,0.12); border:1px solid rgba(255,23,68,0.35);
+    border-radius:8px; padding:10px 14px; margin-bottom:14px; color:#ff6b6b; font-size:13px;
+}
+.month-filter-wrap { display:flex; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+.month-filter-wrap label { color:#aaa; font-size:13px; margin:0; }
+.month-filter-wrap select { width:auto; min-width:180px; margin:0; padding:8px 14px; }
+.section-lbl {
+    padding:10px 16px; border-radius:7px; font-size:14px; font-weight:700;
+    margin:20px 0 12px; text-align:center;
+}
+.section-lbl.sem  { background:linear-gradient(to right,#f7971e,#ffd200); color:#111; }
+.section-lbl.mon  { background:linear-gradient(to right,#0575e6,#00f260); color:white; }
+.tab-row { display:flex; gap:8px; margin:14px 0; flex-wrap:wrap; }
+.tab-btn {
+    padding:9px 18px; border:none; border-radius:7px; font-size:13px;
+    cursor:pointer; background:rgba(255,255,255,0.08); color:#aaa; transition:0.2s;
+}
+.tab-btn.active { background:linear-gradient(to right,#0575e6,#00f260); color:white; font-weight:700; }
+.subject-row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+.subject-row input { margin:0; flex:1; }
+.remove-btn {
+    background:#ff1744; padding:7px 13px; border:none; border-radius:6px;
+    color:white; cursor:pointer; font-size:12px; flex-shrink:0;
+}
+
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">📋 SAMS</div>
+    <div class="sidebar-role">Teacher Panel</div>
+    <div class="sidebar-user" id="teacherUser"></div>
+  </div>
+
+  <div class="sidebar-section">Attendance</div>
+  <div class="nav-item active" onclick="showPanel('p-home',this)">           <span class="nav-icon">🏠</span> Home</div>
+  <div class="nav-item" onclick="showPanel('p-mark',this); initMark()">      <span class="nav-icon">✏️</span> Mark Attendance</div>
+  <div class="nav-item" onclick="showPanel('p-report',this)">                <span class="nav-icon">📊</span> View Report</div>
+
+  <div class="sidebar-section">Students</div>
+  <div class="nav-item" onclick="showPanel('p-modify-student',this)">        <span class="nav-icon">👤</span> Modify Student Details</div>
+
+  <div class="sidebar-section">Account</div>
+  <div class="nav-item" onclick="showPanel('p-change-pass',this)">           <span class="nav-icon">🔑</span> Change Password</div>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+  </div>
+</div>
+
+<div class="main-area">
+
+  <!-- HOME -->
+  <div class="panel active" id="p-home" style="height:100vh; display:flex; align-items:center; justify-content:center;">
+    <div style="text-align:center; padding:40px 32px;">
+      <div style="font-size:64px; margin-bottom:20px;">👩‍🏫</div>
+      <h1 id="homeTeacherName" style="font-size:32px; font-weight:800; letter-spacing:1px; margin-bottom:10px; color:white;"></h1>
+      <div id="homeTeacherEmail" style="font-size:15px; color:#7ec8ff; margin-bottom:20px;"></div>
+      <div style="width:60px; height:3px; background:linear-gradient(to right,#0575e6,#00f260); border-radius:4px; margin:0 auto 24px;"></div>
+      <div style="font-size:18px; font-weight:700; color:#00c6ff; letter-spacing:2px; text-transform:uppercase; margin-bottom:16px;">OUTR — ATTENDANCE PORTAL</div>
+      <div style="font-size:15px; color:#aaa; margin-bottom:8px;">This is your Dashboard.</div>
+      <div style="font-size:15px; color:#aaa; margin-bottom:8px;">Use the menu bar to proceed.</div>
+      <div style="font-size:13px; color:#555; margin-top:12px;">More features coming soon...</div>
+    </div>
+  </div>
+
+  <!-- MARK ATTENDANCE -->
+  <div class="panel" id="p-mark">
+    <div class="panel-title"><span>✏️</span> Mark Attendance</div>
+    <div class="card" id="markSetupCard">
+      <label>Date</label><input type="date" id="mkDate">
+      <label>Branch</label>
+      <select id="mkBranch" onchange="loadMarkSubjects()">
+        <option value="">Select Branch</option>
+        <option>Computer Science &amp; Engineering</option><option>Computer Science (CS &amp; AI/ML)</option>
+        <option>Information Technology</option><option>Mechanical Engineering</option>
+        <option>Electrical Engineering</option><option>Electronics &amp; Communication Engineering</option>
+        <option>Civil Engineering</option><option>Biotechnology</option>
+        <option>Mathematics and Computing</option><option>MBA</option>
+      </select>
+      <label>Semester</label>
+      <select id="mkSemester" onchange="loadMarkSubjects()">
+        <option value="">Select Semester</option>
+        <option value="1st">1st</option><option value="2nd">2nd</option><option value="3rd">3rd</option>
+        <option value="4th">4th</option><option value="5th">5th</option><option value="6th">6th</option>
+        <option value="7th">7th</option><option value="8th">8th</option>
+      </select>
+      <label>Section</label>
+      <select id="mkSection"><option value="">Select Section</option><option value="A">A</option><option value="B">B</option><option value="NA">NA</option></select>
+      <label>Subject</label>
+      <select id="mkSubject"><option value="">-- Select Branch &amp; Semester first --</option></select>
+      <p id="mkMsg" class="msg" style="display:none;"></p>
+      <button class="btn btn-primary" onclick="proceedMark()">Proceed →</button>
+    </div>
+
+    <!-- ATTENDANCE TABLE -->
+    <div class="card card-wide" id="markTableCard" style="display:none;">
+      <div class="info-box" id="mkInfoBox"></div>
+      <div id="mkStudentList"></div>
+      <button class="btn btn-grey" onclick="markAll('Present')">Mark All Present</button>
+      <button class="btn btn-grey" onclick="markAll('Absent')">Mark All Absent</button>
+      <button class="btn btn-success" onclick="saveAttendance()">💾 Save Attendance</button>
+      <p id="mkSaveMsg" class="msg" style="display:none;"></p>
+      <hr class="sep">
+      <h4 style="font-size:14px;margin-bottom:10px;">Individual Correction (Optional)</h4>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:180px;"><label>Reg No</label><input type="text" id="indRegno" placeholder="Registration number" style="margin-bottom:0;"></div>
+        <div style="display:flex;gap:16px;align-items:center;padding-bottom:6px;">
+          <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="indStatus" value="Present" style="width:auto;margin:0;"> Present</label>
+          <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="indStatus" value="Absent" style="width:auto;margin:0;"> Absent</label>
+        </div>
+        <button class="btn btn-primary" onclick="saveIndividual()" style="margin-bottom:6px;">Save Individual</button>
+      </div>
+      <p id="indMsg" class="msg" style="display:none;"></p>
+      <button class="btn btn-grey" onclick="document.getElementById('markSetupCard').style.display='block';document.getElementById('markTableCard').style.display='none';" style="margin-top:10px;">← Change Class</button>
+    </div>
+  </div>
+
+  <!-- VIEW REPORT -->
+  <div class="panel" id="p-report">
+    <div class="panel-title"><span>📊</span> Attendance Report</div>
+    <div class="card">
+      <label>Branch</label>
+      <select id="rpBranch" onchange="autoLoadRpSubjects()">
+        <option value="">Select Branch</option>
+        <option>Computer Science &amp; Engineering</option><option>Computer Science (CS &amp; AI/ML)</option>
+        <option>Information Technology</option><option>Mechanical Engineering</option>
+        <option>Electrical Engineering</option><option>Electronics &amp; Communication Engineering</option>
+        <option>Civil Engineering</option><option>Biotechnology</option>
+        <option>Mathematics and Computing</option><option>MBA</option>
+      </select>
+      <label>Semester</label>
+      <select id="rpSemester" onchange="autoLoadRpSubjects()"><option value="">Select Semester</option><option value="1st">1st</option><option value="2nd">2nd</option><option value="3rd">3rd</option><option value="4th">4th</option><option value="5th">5th</option><option value="6th">6th</option><option value="7th">7th</option><option value="8th">8th</option></select>
+      <label>Section</label>
+      <select id="rpSection"><option value="">Select Section</option><option value="A">A</option><option value="B">B</option><option value="NA">NA</option></select>
+      <label>Subject</label>
+      <select id="rpSubject"><option value="">-- Select Branch &amp; Semester first --</option></select>
+      <p id="rpSubjectInfo" style="font-size:12px;color:#7ec8ff;margin:2px 0 8px;"></p>
+      <button class="btn btn-grey" onclick="loadRpSubjects()">🔄 Load Subjects</button>
+      <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+    </div>
+
+    <div id="rpContent" style="display:none;">
+      <div class="tab-row">
+        <button class="tab-btn active" id="rpTab1" onclick="showRpTab(1)">📊 Full Semester</button>
+        <button class="tab-btn" id="rpTab2" onclick="showRpTab(2)">📅 Month Wise</button>
+        <button class="tab-btn" id="rpTab3" onclick="showRpTab(3)">👤 Student Wise</button>
+        <button class="tab-btn" id="rpTab4" onclick="showRpTab(4)">⚠️ Below 75%</button>
+      </div>
+      <div class="card card-wide" id="rpPanel1"><div id="rpSemReport"></div></div>
+      <div class="card card-wide" id="rpPanel2" style="display:none;">
+        <div class="month-filter-wrap">
+          <label>Select Month:</label>
+          <select id="rpMonthDD"><option value="">-- Select Month --</option></select>
+          <button class="btn btn-primary btn-sm" onclick="loadMonthReport()">View</button>
+        </div>
+        <div id="rpMonthReport"></div>
+      </div>
+      <div class="card card-wide" id="rpPanel3" style="display:none;">
+        <label>Student Registration Number</label>
+        <div style="display:flex;gap:10px;">
+          <input type="text" id="rpStudentReg" placeholder="e.g. 23110791" style="margin:0;">
+          <button class="btn btn-primary btn-sm" onclick="loadStudentReport()" style="flex-shrink:0;">View</button>
+        </div>
+        <div id="rpStudentReport" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- BELOW 75% PANEL -->
+      <div class="card card-wide" id="rpPanel4" style="display:none;">
+        <div class="warn-box" style="font-size:14px; margin-bottom:18px;">
+          ⚠️ Students listed below have attendance <b>below 75%</b> and are at risk of being declared ineligible.
+        </div>
+
+        <!-- Sub-tabs: Semester vs Month -->
+        <div class="tab-row" style="margin-bottom:18px;">
+          <button class="tab-btn active" id="shTab1" onclick="showShortageTab(1)">📋 Full Semester</button>
+          <button class="tab-btn"        id="shTab2" onclick="showShortageTab(2)">📅 By Month</button>
+        </div>
+
+        <!-- Shortage — Semester -->
+        <div id="shPanel1">
+          <button class="btn btn-danger" onclick="loadSemesterShortage()">🔍 Load Shortage List</button>
+          <div id="shSemResult" style="margin-top:14px;"></div>
+        </div>
+
+        <!-- Shortage — Month -->
+        <div id="shPanel2" style="display:none;">
+          <div class="month-filter-wrap">
+            <label>Select Month:</label>
+            <select id="shMonthDD"><option value="">-- Select Month --</option></select>
+            <button class="btn btn-danger btn-sm" onclick="loadMonthShortage()">🔍 View</button>
+          </div>
+          <div id="shMonthResult" style="margin-top:14px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODIFY STUDENT -->
+  <div class="panel" id="p-modify-student">
+    <div class="panel-title"><span>👤</span> Modify Student Details</div>
+    <div class="card">
+      <label>Registration Number</label>
+      <input type="text" id="msReg" placeholder="Enter Reg No">
+      <button class="btn btn-primary" onclick="searchModifyStudent()">Search</button>
+      <p id="msMsg" class="msg" style="display:none;"></p>
+      <div id="msForm" style="display:none;">
+        <hr class="sep">
+        <label>Reg No (read-only)</label><input type="text" id="msEditReg" readonly>
+        <label>Full Name</label><input type="text" id="msEditName">
+        <label>School</label><input type="text" id="msEditSchool">
+        <label>Branch</label>
+        <select id="msEditBranch">
+          <option value="">Select Branch</option>
+          <option>Computer Science &amp; Engineering</option><option>Computer Science (CS &amp; AI/ML)</option>
+          <option>Information Technology</option><option>Mechanical Engineering</option>
+          <option>Electrical Engineering</option><option>Electronics &amp; Communication Engineering</option>
+          <option>Civil Engineering</option><option>Biotechnology</option>
+          <option>Mathematics and Computing</option><option>MBA</option>
+        </select>
+        <label>Year</label>
+        <select id="msEditYear"><option value="">Select Year</option><option value="1st">1st</option><option value="2nd">2nd</option><option value="3rd">3rd</option><option value="4th">4th</option></select>
+        <label>Semester</label>
+        <select id="msEditSem"><option value="">Select Sem</option><option value="1st">1st</option><option value="2nd">2nd</option><option value="3rd">3rd</option><option value="4th">4th</option><option value="5th">5th</option><option value="6th">6th</option><option value="7th">7th</option><option value="8th">8th</option></select>
+        <label>Section</label>
+        <select id="msEditSection"><option value="A">A</option><option value="B">B</option><option value="NA">NA</option></select>
+        <button class="btn btn-success" onclick="updateStudent()">Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHANGE PASSWORD -->
+  <div class="panel" id="p-change-pass">
+    <div class="panel-title"><span>🔑</span> Change Password</div>
+    <div class="card" style="max-width:420px;">
+      <label>Current Password</label><input type="password" id="tcpOld" placeholder="Current password">
+      <label>New Password</label><input type="password" id="tcpNew" placeholder="New password">
+      <label>Confirm New Password</label><input type="password" id="tcpConfirm" placeholder="Confirm">
+      <p id="tcpMsg" class="msg" style="display:none;"></p>
+      <button class="btn btn-success" onclick="changeTeacherPass()">Update Password</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+function showPanel(id, el) {
+    document.querySelectorAll('.panel').forEach(p => {
+        p.classList.remove('active');
+        p.style.display = '';
+    });
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const panel = document.getElementById(id);
+    panel.classList.add('active');
+    if(id === 'p-home') panel.style.display = 'flex';
+    if(el) el.classList.add('active');
+}
+
+
+// ── AUTH ──
+let teacherEmail = "";
+window.onload = () => {
+  teacherEmail = sessionStorage.getItem("teacherEmail");
+  const name = sessionStorage.getItem("teacherName");
+  if(!teacherEmail){ window.location.href="teacher_login.html"; return; }
+  document.getElementById("teacherUser").innerText = name || teacherEmail;
+  document.getElementById("homeTeacherName").innerText = "Welcome, " + (name||teacherEmail) + " 🎉";
+  document.getElementById("homeTeacherEmail").innerText = "Email: " + teacherEmail;
+};
+function logout(){ sessionStorage.clear(); window.location.href="index.html"; }
+function showMsg(id,txt,type){const e=document.getElementById(id);e.textContent=txt;e.className="msg "+type;e.style.display="block";}
+
+// ── MARK ATTENDANCE ──
+let mkClass={};
+function initMark(){ document.getElementById("mkDate").value=new Date().toISOString().split("T")[0]; }
+async function loadMarkSubjects(){
+  const branch=document.getElementById("mkBranch").value, semester=document.getElementById("mkSemester").value, dd=document.getElementById("mkSubject");
+  dd.innerHTML=`<option value="">-- Select Subject --</option>`;
+  if(!branch||!semester) return;
+  const d=await(await fetch("http://localhost:5000/get-teacher-subjects-filtered",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:teacherEmail,branch,semester})})).json();
+  if(!d.subjects||!d.subjects.length){dd.innerHTML=`<option value="">-- No subjects assigned --</option>`;return;}
+  d.subjects.forEach(s=>dd.innerHTML+=`<option value="${s.subject_code}|${s.subject_name}">${s.subject_name} (${s.subject_code})</option>`);
+}
+async function proceedMark(){
+  const date=document.getElementById("mkDate").value, branch=document.getElementById("mkBranch").value,
+        semester=document.getElementById("mkSemester").value, section=document.getElementById("mkSection").value,
+        subjVal=document.getElementById("mkSubject").value;
+  if(!date||!branch||!semester||!section||!subjVal){showMsg("mkMsg","Fill all fields","err");return;}
+  const [code,...np]=subjVal.split("|"); const subjectName=np.join("|");
+  mkClass={date,branch,semester,section,subject:subjectName,subject_code:code};
+  document.getElementById("mkInfoBox").innerHTML=`<b>Date:</b> ${date} | <b>Branch:</b> ${branch} | <b>Semester:</b> ${semester} | <b>Section:</b> ${section} | <b>Subject:</b> ${subjectName} (${code})`;
+  await loadMarkStudents();
+  document.getElementById("markSetupCard").style.display="none";
+  document.getElementById("markTableCard").style.display="block";
+  document.getElementById("mkMsg").style.display="none";
+}
+async function loadMarkStudents(){
+  const {branch,semester,section}=mkClass;
+  const d=await(await fetch(`http://localhost:5000/get-students?branch=${encodeURIComponent(branch)}&semester=${encodeURIComponent(semester)}&section=${encodeURIComponent(section)}`)).json();
+  const list=document.getElementById("mkStudentList");
+  if(!d.students.length){list.innerHTML="<p style='color:red;'>No students found.</p>";return;}
+  let h=`<div class="tbl-wrap"><table><thead><tr><th>Reg No</th><th>Name</th><th>Attendance</th></tr></thead><tbody>`;
+  d.students.forEach(s=>h+=`<tr><td>${s.regno}</td><td>${s.name}</td><td><label style="margin-right:12px;"><input type="radio" name="${s.regno}" value="Present" style="width:auto;margin:0 4px 0 0;">Present</label><label><input type="radio" name="${s.regno}" value="Absent" style="width:auto;margin:0 4px 0 0;">Absent</label></td></tr>`);
+  h+="</tbody></table></div>"; list.innerHTML=h;
+}
+function markAll(status){ document.querySelectorAll(`input[type=radio][value=${status}]`).forEach(r=>{if(r.name!=="indStatus")r.checked=true;}); }
+async function saveAttendance(){
+  const rows=document.querySelectorAll("#mkStudentList tbody tr");
+  const attendance=[];
+  rows.forEach(row=>{
+    const regno=row.cells[0].innerText;
+    const checked=row.querySelector(`input[name="${regno}"]:checked`);
+    if(checked) attendance.push({regno,status:checked.value});
+  });
+  if(!attendance.length){showMsg("mkSaveMsg","No attendance selected","err");return;}
+  const d=await(await fetch("http://localhost:5000/save-attendance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...mkClass,attendance})})).json();
+  if(d.success) showMsg("mkSaveMsg","✅ Attendance saved!","ok"); else showMsg("mkSaveMsg","❌ Failed","err");
+}
+async function saveIndividual(){
+  const regno=document.getElementById("indRegno").value.trim();
+  const status=document.querySelector('input[name="indStatus"]:checked');
+  if(!regno||!status){showMsg("indMsg","Enter Reg No and select status","err");return;}
+  const d=await(await fetch("http://localhost:5000/save-individual-attendance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...mkClass,regno,status:status.value})})).json();
+  if(d.success){showMsg("indMsg","✅ Saved!","ok");document.getElementById("indRegno").value="";}
+  else showMsg("indMsg","❌ Failed","err");
+}
+
+// ── REPORT ──
+let rpClass={};
+async function loadRpSubjects(){
+  const branch=document.getElementById("rpBranch").value, semester=document.getElementById("rpSemester").value;
+  if(!branch||!semester){alert("Select branch and semester first");return;}
+  const dd=document.getElementById("rpSubject");
+  dd.innerHTML=`<option value="">Loading...</option>`;
+  try{
+    const d=await(await fetch("http://localhost:5000/get-teacher-subjects-filtered",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:teacherEmail,branch,semester})})).json();
+    dd.innerHTML=`<option value="">-- Select Subject --</option>`;
+    if(!d.subjects||!d.subjects.length){
+      dd.innerHTML=`<option value="">No subjects assigned for this class</option>`;
+      const info=document.getElementById("rpSubjectInfo");
+      if(info) info.innerText="No subjects found. Ask admin to assign subjects to you for this branch/semester.";
+      return;
+    }
+    // De-duplicate by subject_code (teacher may be assigned to multiple sections)
+    const seen=new Set();
+    d.subjects.forEach(s=>{
+      const key=s.subject_code+"|"+s.subject_name;
+      if(!seen.has(key)){
+        seen.add(key);
+        dd.innerHTML+=`<option value="${s.subject_code}|${s.subject_name}">${s.subject_name} (${s.subject_code})</option>`;
+      }
+    });
+    const info=document.getElementById("rpSubjectInfo");
+    if(info) info.innerText=`${seen.size} subject(s) found. Select one and click Generate Report.`;
+  }catch(e){
+    dd.innerHTML=`<option value="">Error loading subjects</option>`;
+    console.error("loadRpSubjects error:",e);
+  }
+}
+function autoLoadRpSubjects(){
+  const branch=document.getElementById("rpBranch").value, semester=document.getElementById("rpSemester").value;
+  if(branch&&semester) loadRpSubjects();
+  else {
+    document.getElementById("rpSubject").innerHTML=`<option value="">-- Select Branch &amp; Semester first --</option>`;
+    const info=document.getElementById("rpSubjectInfo");
+    if(info) info.innerText="";
+  }
+}
+async function generateReport(){
+  const branch=document.getElementById("rpBranch").value, semester=document.getElementById("rpSemester").value,
+        section=document.getElementById("rpSection").value, subjVal=document.getElementById("rpSubject").value;
+  if(!branch||!semester||!section||!subjVal){alert("Fill all fields");return;}
+  const [code,...np]=subjVal.split("|");
+  rpClass={branch,semester,section,subject_code:code,subject_name:np.join("|")};
+  document.getElementById("rpContent").style.display="block";
+  showRpTab(1); loadSemReport();
+  const mres=await(await fetch("http://localhost:5000/get-attendance-months",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({branch,semester,section,subject_code:code})})).json();
+  const dd=document.getElementById("rpMonthDD");
+  dd.innerHTML=`<option value="">-- Select Month --</option>`;
+  mres.forEach(m=>dd.innerHTML+=`<option value="${m.month_sort}">${m.month}</option>`);
+}
+function showRpTab(n){
+  [1,2,3,4].forEach(i=>{
+    document.getElementById(`rpPanel${i}`).style.display=i===n?"block":"none";
+    document.getElementById(`rpTab${i}`).classList.toggle("active",i===n);
+  });
+  // When opening Below 75% tab, copy months into shortage month dropdown
+  if(n===4){
+    const src=document.getElementById("rpMonthDD");
+    const dst=document.getElementById("shMonthDD");
+    dst.innerHTML=src.innerHTML;
+  }
+}
+
+// ── SHORTAGE SUB-TABS ──
+function showShortageTab(n){
+  document.getElementById("shPanel1").style.display=n===1?"block":"none";
+  document.getElementById("shPanel2").style.display=n===2?"block":"none";
+  document.getElementById("shTab1").classList.toggle("active",n===1);
+  document.getElementById("shTab2").classList.toggle("active",n===2);
+}
+
+// ── BUILD SHORTAGE TABLE ──
+function buildShortageTable(records){
+  if(!records||!records.length) return `<div class="warn-box">✅ No students below 75% — all students are eligible!</div>`;
+  let h=`<div style="margin-bottom:10px;font-size:13px;color:#ff6b6b;font-weight:600;">⚠️ ${records.length} student(s) below 75%</div>`;
+  h+=`<div class="tbl-wrap"><table><thead><tr>
+    <th>#</th><th>Reg No</th><th>Name</th><th>Present</th><th>Total</th><th>%</th><th>Short By</th>
+  </tr></thead><tbody>`;
+  records.forEach((r,i)=>{
+    const pct=parseFloat(r.percentage)||0;
+    // classes needed to reach 75%: solve (present+x)/(total+x) = 0.75
+    const needed=Math.max(0,Math.ceil((0.75*r.total_classes - r.present_count)/(1-0.75)));
+    h+=`<tr>
+      <td>${i+1}</td>
+      <td>${r.regno}</td>
+      <td>${r.name}</td>
+      <td>${r.present_count}</td>
+      <td>${r.total_classes}</td>
+      <td style="color:#ff1744;font-weight:700;">${pct}%</td>
+      <td style="color:#ffd200;font-weight:600;">Need ${needed} more class(es)</td>
+    </tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  return h;
+}
+
+// ── SEMESTER SHORTAGE ──
+async function loadSemesterShortage(){
+  const r=document.getElementById("shSemResult");
+  r.innerHTML=`<p style='color:#aaa;'>Loading...</p>`;
+  try{
+    const d=await(await fetch("http://localhost:5000/shortage-semester-report",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(rpClass)
+    })).json();
+    r.innerHTML=buildShortageTable(d.records);
+  }catch(e){ r.innerHTML=`<p style='color:red;'>Error loading data.</p>`; }
+}
+
+// ── MONTH SHORTAGE ──
+async function loadMonthShortage(){
+  const ms=document.getElementById("shMonthDD").value;
+  if(!ms){alert("Select a month first");return;}
+  const r=document.getElementById("shMonthResult");
+  r.innerHTML=`<p style='color:#aaa;'>Loading...</p>`;
+  try{
+    const d=await(await fetch("http://localhost:5000/shortage-month-report",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...rpClass,month_sort:ms})
+    })).json();
+    r.innerHTML=buildShortageTable(d.records);
+  }catch(e){ r.innerHTML=`<p style='color:red;'>Error loading data.</p>`; }
+}
+async function loadSemReport(){
+  const r=document.getElementById("rpSemReport"); r.innerHTML="<p style='color:#aaa;'>Loading...</p>";
+  const d=await(await fetch("http://localhost:5000/class-semester-report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rpClass)})).json();
+  r.innerHTML=!d.records.length?"<p style='color:#aaa;'>No records found.</p>":buildRpTable(d.records);
+}
+async function loadMonthReport(){
+  const ms=document.getElementById("rpMonthDD").value;
+  if(!ms){alert("Select a month");return;}
+  const r=document.getElementById("rpMonthReport"); r.innerHTML="<p style='color:#aaa;'>Loading...</p>";
+  const d=await(await fetch("http://localhost:5000/class-month-report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...rpClass,month_sort:ms})})).json();
+  r.innerHTML=!d.records.length?"<p style='color:#aaa;'>No records.</p>":buildRpTable(d.records);
+}
+async function loadStudentReport(){
+  const regno=document.getElementById("rpStudentReg").value.trim();
+  if(!regno){alert("Enter Reg No");return;}
+  const r=document.getElementById("rpStudentReport"); r.innerHTML="<p style='color:#aaa;'>Loading...</p>";
+  const d=await(await fetch("http://localhost:5000/student-wise-report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...rpClass,regno})})).json();
+  if(!d.records.length){r.innerHTML="<p style='color:#aaa;'>No records.</p>";return;}
+  r.innerHTML=`<p style="color:#ffd200;font-size:13px;margin-bottom:8px;"><b>${d.records[0].name} (${regno})</b></p>`+buildRpTable(d.records,true);
+}
+function buildRpTable(records, hideRegno=false){
+  let h=`<div class="tbl-wrap"><table><thead><tr>`;
+  if(!hideRegno)h+=`<th>Reg No</th>`;
+  h+=`<th>Name</th><th>Subject</th><th>Code</th><th>Present</th><th>Total</th><th>%</th><th>Progress</th><th>Status</th></tr></thead><tbody>`;
+  records.forEach(r=>{
+    const pct=Math.min(r.percentage,100);
+    let bc="pb-grey";
+    if(r.total_classes>0){ if(pct>=86) bc="pb-blue"; else if(pct>=75) bc="pb-green"; else bc="pb-red"; }
+    const cls=r.eligible==="Eligible"?"badge-ok":"badge-err";
+    h+=`<tr>`;
+    if(!hideRegno)h+=`<td>${r.regno}</td>`;
+    h+=`<td>${r.name}</td><td>${r.subject}</td><td>${r.subject_code||"-"}</td><td>${r.present_count}</td><td>${r.total_classes}</td><td>${r.percentage}%</td><td><div class="progress-bar-bg"><div class="progress-bar-fill ${bc}" style="width:${pct}%;height:10px;border-radius:10px;"></div></div></td><td class="${cls}">${r.eligible}</td></tr>`;
+  });
+  h+="</tbody></table></div>"; return h;
+}
+
+// ── MODIFY STUDENT ──
+async function searchModifyStudent(){
+  const regno=document.getElementById("msReg").value.trim();
+  if(!regno){showMsg("msMsg","Enter Reg No","err");return;}
+  const d=await(await fetch("http://localhost:5000/get-student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({regno})})).json();
+  if(!d.student){showMsg("msMsg","Student not found","err");document.getElementById("msForm").style.display="none";return;}
+  const s=d.student;
+  document.getElementById("msEditReg").value=s.regno; document.getElementById("msEditName").value=s.name;
+  document.getElementById("msEditSchool").value=s.school; document.getElementById("msEditBranch").value=s.branch;
+  document.getElementById("msEditYear").value=s.year; document.getElementById("msEditSem").value=s.semester;
+  document.getElementById("msEditSection").value=s.section;
+  document.getElementById("msForm").style.display="block"; document.getElementById("msMsg").style.display="none";
+}
+async function updateStudent(){
+  const d=await(await fetch("http://localhost:5000/modify-student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({regno:document.getElementById("msEditReg").value,name:document.getElementById("msEditName").value,school:document.getElementById("msEditSchool").value,branch:document.getElementById("msEditBranch").value,year:document.getElementById("msEditYear").value,semester:document.getElementById("msEditSem").value,section:document.getElementById("msEditSection").value})})).json();
+  if(d.success){showMsg("msMsg","✅ Updated!","ok");document.getElementById("msForm").style.display="none";document.getElementById("msReg").value="";}
+  else showMsg("msMsg","❌ Update failed","err");
+}
+
+// ── CHANGE PASSWORD ──
+async function changeTeacherPass(){
+  const old=document.getElementById("tcpOld").value,np=document.getElementById("tcpNew").value,cp=document.getElementById("tcpConfirm").value;
+  if(!old||!np||!cp){showMsg("tcpMsg","Fill all fields","err");return;}
+  if(np!==cp){showMsg("tcpMsg","Passwords do not match","err");return;}
+  const d=await(await fetch("http://localhost:5000/change-teacher-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:teacherEmail,oldPass:old,newPass:np})})).json();
+  if(d.success) showMsg("tcpMsg","✅ Password changed!","ok"); else showMsg("tcpMsg","❌ Incorrect password","err");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Teacher Management</h1>
+    <div class="container">
+        <button onclick="window.location.href='add_teacher.html'">Add Teacher</button>
+        <br><br>
+        <button onclick="window.location.href='modify_teacher.html'">Modify Teacher</button>
+        <br><br>
+        <button onclick="window.location.href='view_teacher_subjects.html'">View Teacher Subjects</button>
+        <br><br>
+        <button class="back-btn" onclick="window.location.href='admin_dashboard.html'">Back</button>
+    </div>
+</div>
+<script>
+if(sessionStorage.getItem("adminLoggedIn") !== "true") window.location.href="admin_login.html";
+</script>
+</body>
+</html>

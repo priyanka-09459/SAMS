@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SAMS — Admin Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',Arial,sans-serif; }
+body { background: linear-gradient(135deg,#141e30,#243b55); min-height:100vh; display:flex; color:white; overflow:hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+    width: 240px;
+    min-width: 240px;
+    height: 100vh;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(18px);
+    border-right: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: fixed;
+    left: 0; top: 0;
+    z-index: 100;
+    overflow-y: auto;
+}
+.sidebar-header {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: rgba(5,117,230,0.18);
+}
+.sidebar-logo {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 1px;
+}
+.sidebar-role {
+    font-size: 11px;
+    color: #7ec8ff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 3px;
+}
+.sidebar-user {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 6px;
+    word-break: break-all;
+}
+.sidebar-section {
+    padding: 14px 20px 4px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 20px;
+    cursor: pointer;
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.7);
+    border-left: 3px solid transparent;
+    transition: all 0.18s;
+    user-select: none;
+}
+.nav-item:hover {
+    background: rgba(255,255,255,0.06);
+    color: white;
+}
+.nav-item.active {
+    background: rgba(5,117,230,0.22);
+    border-left-color: #0575e6;
+    color: white;
+    font-weight: 600;
+}
+.nav-item .nav-icon { font-size: 16px; width: 22px; text-align:center; flex-shrink:0; }
+.sidebar-footer {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+.logout-btn {
+    width: 100%;
+    padding: 10px;
+    background: rgba(255,23,68,0.15);
+    border: 1px solid rgba(255,23,68,0.35);
+    border-radius: 8px;
+    color: #ff6b6b;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.logout-btn:hover { background: rgba(255,23,68,0.3); color: white; }
+
+/* ── MAIN CONTENT AREA ── */
+.main-area {
+    margin-left: 240px;
+    flex: 1;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 32px;
+}
+.panel { 
+    display: none; 
+    animation: fadeIn 0.25s ease; 
+    width: 100%;
+}
+.panel.active { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    width: 100%;
+}
+@keyframes fadeIn { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+/* ── PANEL CARD ── */
+.card {
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+    max-width: 800px;
+}
+.card-wide { max-width: 100%; }
+.panel-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 22px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.panel-title span { font-size: 26px; }
+
+/* ── FORM ELEMENTS ── */
+input, select, textarea {
+    width: 100%;
+    padding: 10px 14px;
+    margin: 6px 0 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.07);
+    color: white;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+}
+input:focus, select:focus { border-color: #0575e6; }
+input::placeholder { color: rgba(255,255,255,0.35); }
+select option { background: #1e2d45; color: white; }
+label { font-size: 13px; color: rgba(255,255,255,0.65); display: block; margin-top: 6px; }
+
+/* ── BUTTONS ── */
+.btn {
+    display: inline-block;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    margin: 4px 6px 4px 0;
+}
+.btn-primary { background: linear-gradient(to right,#0575e6,#00c6ff); color: white; }
+.btn-success { background: linear-gradient(to right,#00f260,#0575e6); color: white; }
+.btn-danger  { background: rgba(255,23,68,0.2); border: 1px solid rgba(255,23,68,0.4); color: #ff6b6b; }
+.btn-grey    { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #aaa; }
+.btn:hover   { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+
+/* ── TABLES ── */
+.tbl-wrap { overflow-x: auto; border-radius: 10px; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; color: white; min-width: 500px; }
+th { background: #0575e6; padding: 11px 12px; text-align: left; font-size: 13px; }
+td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+tr:hover td { background: rgba(5,117,230,0.12); }
+
+/* ── MISC ── */
+.msg { font-size: 13px; margin: 8px 0; padding: 8px 12px; border-radius: 7px; }
+.msg.ok  { background: rgba(0,230,118,0.12); border:1px solid rgba(0,230,118,0.3); color: #00e676; }
+.msg.err { background: rgba(255,23,68,0.12);  border:1px solid rgba(255,23,68,0.3);  color: #ff6b6b; }
+.badge-ok  { color: #00e676; font-weight:700; }
+.badge-err { color: #ff1744; font-weight:700; }
+.badge-grey{ color: #aaa;    font-weight:700; }
+.info-box {
+    background: rgba(5,117,230,0.1); border:1px solid rgba(5,117,230,0.3);
+    border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;
+    color: #aae0ff; font-size: 13px; line-height: 1.7;
+}
+hr.sep { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 20px 0; }
+.progress-bar-bg   { background:#333; border-radius:10px; height:10px; width:90px; display:inline-block; }
+.progress-bar-fill { height:10px; border-radius:10px; }
+.pb-red  { background: #ff1744; }
+.pb-green{ background: #00e676; }
+.pb-blue { background: #0575e6; }
+.pb-grey { background: #555; }
+.warn-box {
+    background: rgba(255,23,68,0.12); border:1px solid rgba(255,23,68,0.35);
+    border-radius:8px; padding:10px 14px; margin-bottom:14px; color:#ff6b6b; font-size:13px;
+}
+.month-filter-wrap { display:flex; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+.month-filter-wrap label { color:#aaa; font-size:13px; margin:0; }
+.month-filter-wrap select { width:auto; min-width:180px; margin:0; padding:8px 14px; }
+.section-lbl {
+    padding:10px 16px; border-radius:7px; font-size:14px; font-weight:700;
+    margin:20px 0 12px; text-align:center;
+}
+.section-lbl.sem  { background:linear-gradient(to right,#f7971e,#ffd200); color:#111; }
+.section-lbl.mon  { background:linear-gradient(to right,#0575e6,#00f260); color:white; }
+.tab-row { display:flex; gap:8px; margin:14px 0; flex-wrap:wrap; }
+.tab-btn {
+    padding:9px 18px; border:none; border-radius:7px; font-size:13px;
+    cursor:pointer; background:rgba(255,255,255,0.08); color:#aaa; transition:0.2s;
+}
+.tab-btn.active { background:linear-gradient(to right,#0575e6,#00f260); color:white; font-weight:700; }
+.subject-row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+.subject-row input { margin:0; flex:1; }
+.remove-btn {
+    background:#ff1744; padding:7px 13px; border:none; border-radius:6px;
+    color:white; cursor:pointer; font-size:12px; flex-shrink:0;
+}
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">📋 SAMS</div>
+    <div class="sidebar-role">Admin Panel</div>
+    <div class="sidebar-user" id="adminUser">admin</div>
+  </div>
+
+  <div class="sidebar-section">Teachers</div>
+  <div class="nav-item active" onclick="showPanel('p-home',this)">       <span class="nav-icon">🏠</span> Home</div>
+  <div class="nav-item" onclick="showPanel('p-add-teacher',this)">       <span class="nav-icon">➕</span> Add Teachers</div>
+  <div class="nav-item" onclick="showPanel('p-modify-teacher',this)">    <span class="nav-icon">✏️</span> Modify Teacher</div>
+  <div class="nav-item" onclick="showPanel('p-view-ts',this); loadViewTS()"><span class="nav-icon">📋</span> View Teacher Subjects</div>
+
+  <div class="sidebar-section">Students</div>
+  <div class="nav-item" onclick="showPanel('p-add-student',this)">       <span class="nav-icon">🎓</span> Add Student</div>
+  <div class="nav-item" onclick="showPanel('p-delete-student',this)">    <span class="nav-icon">🗑️</span> Delete Student</div>
+  <div class="nav-item" onclick="showPanel('p-upload-tids',this)">       <span class="nav-icon">📤</span> Upload TIDs</div>
+
+  <div class="sidebar-section">Courses</div>
+  <div class="nav-item" onclick="showPanel('p-set-course',this)">        <span class="nav-icon">📚</span> Set Subjects / Labs</div>
+  <div class="nav-item" onclick="showPanel('p-view-subjects',this)">     <span class="nav-icon">👁️</span> View Subjects</div>
+
+  <div class="sidebar-section">Account</div>
+  <div class="nav-item" onclick="showPanel('p-change-pass',this)">       <span class="nav-icon">🔑</span> Change Password</div>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+  </div>
+</div>
+
+<!-- MAIN AREA -->
+<div class="main-area">
+
+  <!-- HOME -->
+  <div class="panel active home-panel" id="p-home" style="height:calc(100vh - 64px); display:flex; align-items:center; justify-content:center;">
+    <div style="text-align:center;">
+      <div style="font-size:72px; margin-bottom:18px;">🛡️</div>
+      <h1 style="font-size:34px; font-weight:800; color:white; margin-bottom:10px; letter-spacing:1px;">
+        Welcome, Admin 🎉
+      </h1>
+      <div style="width:70px; height:3px; background:linear-gradient(to right,#0575e6,#00f260); border-radius:4px; margin:0 auto 28px;"></div>
+      <div style="font-size:20px; font-weight:700; color:#00c6ff; letter-spacing:2px; text-transform:uppercase; margin-bottom:18px;">
+        OUTR — ATTENDANCE PORTAL
+      </div>
+      <div style="font-size:15px; color:#ccc; margin-bottom:8px;">This is your Dashboard.</div>
+      <div style="font-size:15px; color:#ccc; margin-bottom:8px;">Use the menu bar to proceed.</div>
+      <div style="font-size:13px; color:#555; margin-top:14px;">More features coming soon...</div>
+    </div>
+  </div>
+
+  <!-- ADD TEACHERS -->
+  <div class="panel" id="p-add-teacher">
+    <div class="panel-title"><span>➕</span> Add Teachers</div>
+    <div class="card">
+      <div class="info-box">
+        Upload a <b>CSV</b> or <b>Excel (.xlsx)</b> file with 2 columns: <b>Name, Email</b><br>
+        Example: <code>John Doe, john@outr.ac.in</code><br>
+        Default password = first 5 letters of email.
+      </div>
+      <input type="file" id="atFile" accept=".csv,.txt,.xlsx,.xls">
+      <button class="btn btn-primary" onclick="previewTeachers()">📋 Preview</button>
+      <div id="atPreview"></div>
+      <button class="btn btn-success" id="atSaveBtn" style="display:none;" onclick="saveTeachers()">💾 Save All Teachers</button>
+      <p id="atMsg" class="msg" style="display:none;"></p>
+    </div>
+  </div>
+
+  <!-- MODIFY TEACHER -->
+  <div class="panel" id="p-modify-teacher">
+    <div class="panel-title"><span>✏️</span> Modify Teacher</div>
+    <div class="card">
+      <label>Teacher Email</label>
+      <input type="email" id="mtEmail" placeholder="Enter teacher email">
+      <button class="btn btn-primary" onclick="searchTeacher()">🔍 Search</button>
+      <p id="mtMsg" class="msg" style="display:none;"></p>
+      <div id="mtForm" style="display:none;">
+        <hr class="sep">
+        <p id="mtInfo" style="color:#aaa; font-size:13px; margin-bottom:16px;"></p>
+        <button class="btn btn-success" onclick="showAssignPanel()">📌 Assign Subjects to this Teacher</button>
+        <hr class="sep">
+        <h3 style="margin-bottom:12px; font-size:15px;">Currently Assigned Subjects</h3>
+        <div id="mtSubjects"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSIGN SUBJECT (shown via showAssignPanel) -->
+  <div class="panel" id="p-assign">
+    <div class="panel-title"><span>📌</span> Assign Subjects</div>
+    <div class="card">
+      <div class="info-box" id="asTeacherBox"></div>
+      <div id="asFilterSection">
+        <label>School</label>
+        <input type="text" id="asSchool" placeholder="e.g. SOET">
+        <label>Branch</label>
+        <select id="asBranch">
+          <option value="">Select Branch</option>
+          <option>Computer Science &amp; Engineering</option>
+          <option>Computer Science (CS &amp; AI/ML)</option>
+          <option>Information Technology</option>
+          <option>Mechanical Engineering</option>
+          <option>Electrical Engineering</option>
+          <option>Electronics &amp; Communication Engineering</option>
+          <option>Civil Engineering</option>
+          <option>Biotechnology</option>
+          <option>Mathematics and Computing</option>
+          <option>MBA</option>
+        </select>
+        <label>Year</label>
+        <select id="asYear">
+          <option value="">Select Year</option>
+          <option value="1st">1st Year</option><option value="2nd">2nd Year</option>
+          <option value="3rd">3rd Year</option><option value="4th">4th Year</option>
+        </select>
+        <label>Semester</label>
+        <select id="asSemester">
+          <option value="">Select Semester</option>
+          <option value="1st">1st Sem</option><option value="2nd">2nd Sem</option>
+          <option value="3rd">3rd Sem</option><option value="4th">4th Sem</option>
+          <option value="5th">5th Sem</option><option value="6th">6th Sem</option>
+          <option value="7th">7th Sem</option><option value="8th">8th Sem</option>
+        </select>
+        <label>Section</label>
+        <select id="asSection">
+          <option value="">Select Section</option>
+          <option value="A">A</option><option value="B">B</option><option value="NA">NA</option>
+        </select>
+        <button class="btn btn-primary" onclick="loadSubjectsForAssign()">Proceed</button>
+      </div>
+      <div id="asSubjectSection" style="display:none;">
+        <p id="asClassInfo" style="color:#aaa;font-size:13px;margin-bottom:12px;"></p>
+        <label>Select Subject Code</label>
+        <select id="asDropdown" onchange="onAsSubjectSelect()">
+          <option value="">-- Select Subject Code --</option>
+        </select>
+        <div id="asNameDisplay" style="display:none; background:rgba(5,117,230,0.15); border:1px solid #0575e6; border-radius:8px; padding:10px; margin-bottom:10px; font-size:13px;"></div>
+        <button class="btn btn-primary" onclick="addToAssignList()">+ Add to List</button>
+        <div id="asAddedSection" style="display:none; margin-top:14px;">
+          <h4 style="font-size:14px; margin-bottom:8px;">Subjects to Assign:</h4>
+          <div id="asAddedList"></div>
+          <button class="btn btn-success" onclick="saveAssignedSubjects()" style="margin-top:10px;">💾 Save All</button>
+        </div>
+        <p id="asMsg" class="msg" style="display:none;"></p>
+        <hr class="sep">
+        <h4 style="font-size:14px; margin-bottom:8px;">Already Assigned Subjects</h4>
+        <div id="asExistingList"></div>
+        <button class="btn btn-grey" onclick="showPanel('p-modify-teacher', document.querySelectorAll('.nav-item')[2])" style="margin-top:12px;">← Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW TEACHER SUBJECTS -->
+  <div class="panel" id="p-view-ts">
+    <div class="panel-title"><span>📋</span> View Teacher Subjects</div>
+    <div class="card card-wide">
+      <label>Branch</label>
+      <select id="vtsBranch">
+        <option value="">Select Branch</option>
+        <option>Computer Science &amp; Engineering</option>
+        <option>Computer Science (CS &amp; AI/ML)</option>
+        <option>Information Technology</option>
+        <option>Mechanical Engineering</option>
+        <option>Electrical Engineering</option>
+        <option>Electronics &amp; Communication Engineering</option>
+        <option>Civil Engineering</option>
+        <option>Biotechnology</option>
+        <option>Mathematics and Computing</option>
+        <option>MBA</option>
+      </select>
+      <label>Semester</label>
+      <select id="vtsSemester">
+        <option value="">Select Semester</option>
+        <option value="1st">1st</option><option value="2nd">2nd</option>
+        <option value="3rd">3rd</option><option value="4th">4th</option>
+        <option value="5th">5th</option><option value="6th">6th</option>
+        <option value="7th">7th</option><option value="8th">8th</option>
+      </select>
+      <button class="btn btn-primary" onclick="loadViewTS()">View</button>
+      <div id="vtsResult"></div>
+    </div>
+  </div>
+
+  <!-- ADD STUDENT -->
+  <div class="panel" id="p-add-student">
+    <div class="panel-title"><span>🎓</span> Add Student</div>
+    <div class="card">
+      <label>Registration Number</label><input type="text" id="asReg" placeholder="e.g. 23110791">
+      <label>Full Name</label><input type="text" id="asName" placeholder="Full Name">
+      <label>Email</label><input type="email" id="asEmail" placeholder="College Email">
+      <label>School</label><input type="text" id="asSchoolS" placeholder="e.g. SOET">
+      <label>Program</label>
+      <select id="asProgram"><option value="">Select Program</option><option value="ug">UG</option><option value="pg">PG</option></select>
+      <label>Branch</label>
+      <select id="asBranchS">
+        <option value="">Select Branch</option>
+        <option>Computer Science &amp; Engineering</option><option>Computer Science (CS &amp; AI/ML)</option>
+        <option>Information Technology</option><option>Mechanical Engineering</option>
+        <option>Electrical Engineering</option><option>Electronics &amp; Communication Engineering</option>
+        <option>Civil Engineering</option><option>Biotechnology</option>
+        <option>Mathematics and Computing</option><option>MBA</option>
+      </select>
+      <label>Year</label>
+      <select id="asYearS">
+        <option value="">Select Year</option><option value="1st">1st Year</option>
+        <option value="2nd">2nd Year</option><option value="3rd">3rd Year</option><option value="4th">4th Year</option>
+      </select>
+      <label>Semester</label>
+      <select id="asSemS">
+        <option value="">Select Semester</option><option value="1st">1st</option><option value="2nd">2nd</option>
+        <option value="3rd">3rd</option><option value="4th">4th</option><option value="5th">5th</option>
+        <option value="6th">6th</option><option value="7th">7th</option><option value="8th">8th</option>
+      </select>
+      <label>Section</label>
+      <select id="asSectionS"><option value="">Select Section</option><option value="A">A</option><option value="B">B</option><option value="NA">NA</option></select>
+      <label>Password (default: regno)</label><input type="text" id="asPass" placeholder="Leave blank to use regno">
+      <p id="asStudMsg" class="msg" style="display:none;"></p>
+      <button class="btn btn-success" onclick="addStudent()">Add Student</button>
+    </div>
+  </div>
+
+  <!-- DELETE STUDENT -->
+  <div class="panel" id="p-delete-student">
+    <div class="panel-title"><span>🗑️</span> Delete Student</div>
+    <div class="card">
+      <label>Registration Number</label>
+      <input type="text" id="dsReg" placeholder="Enter registration number">
+      <p id="dsMsg" class="msg" style="display:none;"></p>
+      <button class="btn btn-danger" onclick="deleteStudent()">Delete Student</button>
+    </div>
+  </div>
+
+  <!-- UPLOAD TIDs -->
+  <div class="panel" id="p-upload-tids">
+    <div class="panel-title"><span>📤</span> Upload Student TIDs</div>
+    <div class="card">
+      <div class="info-box">
+        Upload Excel (.xlsx) or CSV with 2 columns:<br>
+        Column A → <b>Email</b> &nbsp;|&nbsp; Column B → <b>Transaction ID</b><br>
+        Example: <code>student@outr.ac.in, TXN202500123</code>
+      </div>
+      <input type="file" id="tidFile" accept=".xlsx,.xls,.csv,.txt">
+      <button class="btn btn-primary" onclick="previewTIDs()">📋 Preview</button>
+      <div id="tidPreview"></div>
+      <button class="btn btn-success" id="tidSaveBtn" style="display:none;" onclick="saveTIDs()">💾 Save All TIDs</button>
+      <p id="tidMsg" class="msg" style="display:none;"></p>
+    </div>
+  </div>
+
+  <!-- SET COURSE SUBJECTS -->
+  <div class="panel" id="p-set-course">
+    <div class="panel-title"><span>📚</span> Set Subjects / Labs</div>
+    <div class="card">
+      <div id="scFilterSection">
+        <label>School</label><input type="text" id="scSchool" placeholder="e.g. SOET">
+        <label>Branch</label>
+        <select id="scBranch">
+          <option value="">Select Branch</option>
+          <option>Computer Science &amp; Engineering</option><option>Computer Science (CS &amp; AI/ML)</option>
+          <option>Information Technology</option><option>Mechanical Engineering</option>
+          <option>Electrical Engineering</option><option>Electronics &amp; Communication Engineering</option>
+          <option>Civil Engineering</option><option>Biotechnology</option>
+          <option>Mathematics and Computing</option><option>MBA</option>
+        </select>
+        <label>Year</label>
+        <select id="scYear"><option value="">Select Year</option><option value="1st">1st</option><option value="2nd">2nd</option><option value="3rd">3rd</option><option value="4th">4th</option></select>
+        <label>Semester</label>
+        <select id="scSemester"><option value="">Select Semester</option><option value="1st">1st</option><option value="2nd">2nd</option><option value="3rd">3rd</option><option value="4th">4th</option><option value="5th">5th</option><option value="6th">6th</option><option value="7th">7th</option><option value="8th">8th</option></select>
+        <label>Section</label>
+        <select id="scSection"><option value="">Select Section</option><option value="A">A</option><option value="B">B</option><option value="NA">NA</option></select>
+        <button class="btn btn-primary" onclick="scProceed()">Proceed</button>
+      </div>
+      <div id="scSubjectSection" style="display:none;">
+        <p id="scClassInfo" style="color:#aaa;font-size:13px;margin-bottom:14px;"></p>
+        <div id="scSubjectList">
+          <div class="subject-row">
+            <input type="text" placeholder="Subject Code (e.g. CS301)">
+            <input type="text" placeholder="Subject Name (e.g. Data Structures)">
+            <button class="remove-btn" onclick="this.parentElement.remove()">✕</button>
+          </div>
+        </div>
+        <button class="btn btn-grey" onclick="scAddRow()">+ Add More</button>
+        <button class="btn btn-success" onclick="scSave()">💾 Save All</button>
+        <p id="scMsg" class="msg" style="display:none;"></p>
+        <button class="btn btn-grey" onclick="document.getElementById('scFilterSection').style.display='block'; document.getElementById('scSubjectSection').style.display='none';">← Change Class</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW SUBJECTS -->
+  <div class="panel" id="p-view-subjects">
+    <div class="panel-title"><span>👁️</span> View Subjects</div>
+    <div class="card card-wide">
+      <label>Branch</label>
+      <select id="vsBranch">
+        <option value="">Select Branch</option>
+        <option>Computer Science &amp; Engineering</option><option>Computer Science (CS &amp; AI/ML)</option>
+        <option>Information Technology</option><option>Mechanical Engineering</option>
+        <option>Electrical Engineering</option><option>Electronics &amp; Communication Engineering</option>
+        <option>Civil Engineering</option><option>Biotechnology</option>
+        <option>Mathematics and Computing</option><option>MBA</option>
+      </select>
+      <label>Semester</label>
+      <select id="vsSemester"><option value="">Select Semester</option><option value="1st">1st</option><option value="2nd">2nd</option><option value="3rd">3rd</option><option value="4th">4th</option><option value="5th">5th</option><option value="6th">6th</option><option value="7th">7th</option><option value="8th">8th</option></select>
+      <button class="btn btn-primary" onclick="viewSubjects()">View</button>
+      <div id="vsResult"></div>
+    </div>
+  </div>
+
+  <!-- CHANGE PASSWORD -->
+  <div class="panel" id="p-change-pass">
+    <div class="panel-title"><span>🔑</span> Change Password</div>
+    <div class="card" style="max-width:420px;">
+      <label>Current Password</label><input type="password" id="cpOld" placeholder="Current password">
+      <label>New Password</label><input type="password" id="cpNew" placeholder="New password">
+      <label>Confirm New Password</label><input type="password" id="cpConfirm" placeholder="Confirm new password">
+      <p id="cpMsg" class="msg" style="display:none;"></p>
+      <button class="btn btn-success" onclick="changeAdminPass()">Update Password</button>
+    </div>
+  </div>
+
+</div><!-- /main-area -->
+
+<script>
+
+function showPanel(id, el) {
+    document.querySelectorAll('.panel').forEach(p => {
+        p.classList.remove('active');
+        p.style.display = 'none';
+    });
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    const target = document.getElementById(id);
+    target.classList.add('active');
+
+    // Show welcome section only on Home
+    if (id === 'p-home') {
+        target.style.display = 'flex';
+    } else {
+        target.style.display = 'block';
+    }
+
+    if (el) el.classList.add('active');
+}
+
+
+// ── AUTH ──
+window.onload = () => {
+  if(sessionStorage.getItem("adminLoggedIn") !== "true") { window.location.href="admin_login.html"; return; }
+};
+function logout(){ sessionStorage.clear(); window.location.href="index.html"; }
+
+function showMsg(id, txt, type) {
+  const el = document.getElementById(id);
+  el.textContent = txt; el.className = "msg " + type; el.style.display = "block";
+}
+
+// ── ADD TEACHERS ──
+let parsedTeachers = [];
+function previewTeachers(){
+  const file = document.getElementById("atFile").files[0];
+  if(!file){ alert("Select a file"); return; }
+  const name = file.name.toLowerCase();
+  const parseRows = rows => {
+    parsedTeachers = [];
+    rows.forEach((row,i) => {
+      if(i===0 && row[0] && row[0].toString().toLowerCase().includes("name")) return;
+      const n = row[0]?row[0].toString().trim():"", e = row[1]?row[1].toString().trim():"";
+      if(n&&e) parsedTeachers.push({name:n,email:e});
+    });
+    if(!parsedTeachers.length){ alert("No valid rows found."); return; }
+    let h = `<div style="margin:10px 0;color:#7ec8ff;font-size:13px;">${parsedTeachers.length} teacher(s) found</div><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Auto Password</th></tr></thead><tbody>`;
+    parsedTeachers.forEach((t,i) => h += `<tr><td>${i+1}</td><td>${t.name}</td><td>${t.email}</td><td>${t.email.substring(0,5)}</td></tr>`);
+    h += "</tbody></table></div>";
+    document.getElementById("atPreview").innerHTML = h;
+    document.getElementById("atSaveBtn").style.display = "block";
+  };
+  if(name.endsWith(".xlsx")||name.endsWith(".xls")){
+    const r = new FileReader(); r.onload = e => {
+      const wb=XLSX.read(new Uint8Array(e.target.result),{type:"array"});
+      parseRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1}));
+    }; r.readAsArrayBuffer(file);
+  } else {
+    const r = new FileReader(); r.onload = e => parseRows(e.target.result.split("\n").filter(l=>l.trim()).map(l=>l.split(",").map(c=>c.trim()))); r.readAsText(file);
+  }
+}
+async function saveTeachers(){
+  const res = await fetch("http://localhost:5000/bulk-add-teachers",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({teachers:parsedTeachers})});
+  const d = await res.json();
+  if(d.success){ showMsg("atMsg",`✅ ${d.count} teacher(s) added!`,"ok"); document.getElementById("atSaveBtn").style.display="none"; document.getElementById("atPreview").innerHTML=""; parsedTeachers=[];}
+  else showMsg("atMsg","❌ Failed to save teachers.","err");
+}
+
+// ── MODIFY TEACHER ──
+let currentTeacher = null;
+async function searchTeacher(){
+  const email = document.getElementById("mtEmail").value.trim();
+  if(!email){ showMsg("mtMsg","Enter email","err"); return; }
+  const d = await (await fetch("http://localhost:5000/get-teacher",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})})).json();
+  if(!d.teacher){ showMsg("mtMsg","Teacher not found","err"); document.getElementById("mtForm").style.display="none"; return; }
+  currentTeacher = d.teacher;
+  document.getElementById("mtMsg").style.display="none";
+  document.getElementById("mtInfo").innerHTML = `<b>Name:</b> ${d.teacher.name||"-"} &nbsp;|&nbsp; <b>Email:</b> ${email}`;
+  document.getElementById("mtForm").style.display="block";
+  loadMTSubjects(email);
+}
+async function loadMTSubjects(email){
+  const box = document.getElementById("mtSubjects");
+  const d = await (await fetch("http://localhost:5000/get-teacher-subjects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})})).json();
+  if(!d.subjects.length){ box.innerHTML="<p style='color:#aaa;font-size:13px;'>No subjects assigned yet.</p>"; return; }
+  let h=`<div class="tbl-wrap"><table><thead><tr><th>Branch</th><th>Semester</th><th>Section</th><th>Code</th><th>Subject</th><th>Action</th></tr></thead><tbody>`;
+  d.subjects.forEach(s=>h+=`<tr><td>${s.branch}</td><td>${s.semester}</td><td>${s.section}</td><td>${s.subject_code}</td><td>${s.subject_name}</td><td><button class="remove-btn" onclick="removeMTSubject(${s.id})">Remove</button></td></tr>`);
+  h+="</tbody></table></div>"; box.innerHTML=h;
+}
+async function removeMTSubject(id){
+  if(!confirm("Remove this subject?")) return;
+  const d = await (await fetch("http://localhost:5000/remove-teacher-subject",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})})).json();
+  if(d.success) loadMTSubjects(currentTeacher.email); else alert("Failed");
+}
+function showAssignPanel(){
+  sessionStorage.setItem("assignTeacherEmail",currentTeacher.email);
+  sessionStorage.setItem("assignTeacherName",currentTeacher.name||"");
+  document.getElementById("asTeacherBox").innerHTML = `<b>Assigning subjects to:</b> ${currentTeacher.name||"-"} (${currentTeacher.email})`;
+  document.getElementById("asFilterSection").style.display="block";
+  document.getElementById("asSubjectSection").style.display="none";
+  loadAssignedExisting();
+  showPanel("p-assign",null);
+}
+
+// ── ASSIGN SUBJECT ──
+let availableSubjects=[], subjectsToAssign=[], assignClass={};
+async function loadSubjectsForAssign(){
+  const branch=document.getElementById("asBranch").value, semester=document.getElementById("asSemester").value,
+        section=document.getElementById("asSection").value, year=document.getElementById("asYear").value;
+  if(!branch||!semester||!section){alert("Select all fields");return;}
+  assignClass={school:document.getElementById("asSchool").value.trim(),branch,year,semester,section};
+  const d = await (await fetch("http://localhost:5000/get-subjects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({branch,semester})})).json();
+  availableSubjects=d; subjectsToAssign=[];
+  const dd=document.getElementById("asDropdown");
+  dd.innerHTML=`<option value="">-- Select Subject Code --</option>`;
+  d.forEach((s,i)=>dd.innerHTML+=`<option value="${i}">${s.code}</option>`);
+  document.getElementById("asClassInfo").innerText=`Branch: ${branch} | Semester: ${semester} | Section: ${section}`;
+  document.getElementById("asAddedList").innerHTML=""; document.getElementById("asAddedSection").style.display="none";
+  document.getElementById("asNameDisplay").style.display="none";
+  document.getElementById("asFilterSection").style.display="none";
+  document.getElementById("asSubjectSection").style.display="block";
+  loadAssignedExisting();
+}
+function onAsSubjectSelect(){
+  const i=document.getElementById("asDropdown").value, d=document.getElementById("asNameDisplay");
+  if(!i){d.style.display="none";return;}
+  d.innerText="📚 "+availableSubjects[parseInt(i)].name; d.style.display="block";
+}
+function addToAssignList(){
+  const i=document.getElementById("asDropdown").value;
+  if(!i){showMsg("asMsg","Select a subject","err");return;}
+  const s=availableSubjects[parseInt(i)];
+  if(subjectsToAssign.find(x=>x.code===s.code)){showMsg("asMsg","Already added","err");return;}
+  subjectsToAssign.push({code:s.code,name:s.name}); renderAssignList();
+  document.getElementById("asDropdown").value=""; document.getElementById("asNameDisplay").style.display="none";
+  document.getElementById("asMsg").style.display="none";
+}
+function renderAssignList(){
+  const l=document.getElementById("asAddedList");
+  if(!subjectsToAssign.length){l.innerHTML="";document.getElementById("asAddedSection").style.display="none";return;}
+  let h=""; subjectsToAssign.forEach((s,i)=>h+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,255,255,0.05);border-radius:7px;margin-bottom:6px;"><span><b style='color:#0575e6'>${s.code}</b> — ${s.name}</span><button class="remove-btn" onclick="subjectsToAssign.splice(${i},1);renderAssignList()">✕</button></div>`);
+  l.innerHTML=h; document.getElementById("asAddedSection").style.display="block";
+}
+async function saveAssignedSubjects(){
+  if(!subjectsToAssign.length){alert("Add subjects first");return;}
+  const email=sessionStorage.getItem("assignTeacherEmail");
+  const name=sessionStorage.getItem("assignTeacherName");
+  const d=await(await fetch("http://localhost:5000/assign-subject",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({teacherEmail:email,teacherName:name,...assignClass,subjects:subjectsToAssign})})).json();
+  if(d.success){showMsg("asMsg","✅ Subjects assigned!","ok");subjectsToAssign=[];renderAssignList();loadAssignedExisting();}
+  else showMsg("asMsg","❌ Failed","err");
+}
+async function loadAssignedExisting(){
+  const email=sessionStorage.getItem("assignTeacherEmail");
+  if(!email) return;
+  const d=await(await fetch("http://localhost:5000/get-teacher-subjects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})})).json();
+  const box=document.getElementById("asExistingList");
+  if(!d.subjects||!d.subjects.length){box.innerHTML="<p style='color:#aaa;font-size:13px;'>None assigned yet.</p>";return;}
+  let h=`<div class="tbl-wrap"><table><thead><tr><th>Branch</th><th>Sem</th><th>Sec</th><th>Code</th><th>Subject</th><th>Action</th></tr></thead><tbody>`;
+  d.subjects.forEach(s=>h+=`<tr><td>${s.branch}</td><td>${s.semester}</td><td>${s.section}</td><td>${s.subject_code}</td><td>${s.subject_name}</td><td><button class="remove-btn" onclick="removeAsSubject(${s.id})">Remove</button></td></tr>`);
+  h+="</tbody></table></div>"; box.innerHTML=h;
+}
+async function removeAsSubject(id){
+  if(!confirm("Remove?")) return;
+  await fetch("http://localhost:5000/remove-teacher-subject",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+  loadAssignedExisting();
+}
+
+// ── VIEW TEACHER SUBJECTS ──
+async function loadViewTS(){
+  const branch=document.getElementById("vtsBranch")?document.getElementById("vtsBranch").value:"";
+  const semester=document.getElementById("vtsSemester")?document.getElementById("vtsSemester").value:"";
+  const r=document.getElementById("vtsResult");
+  if(!branch||!semester){return;}
+  const d=await(await fetch("http://localhost:5000/view-teacher-subjects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({branch,semester})})).json();
+  if(!d.records||!d.records.length){r.innerHTML="<p style='color:#aaa;font-size:13px;margin-top:10px;'>No subjects assigned.</p>";return;}
+  let h=`<div class="tbl-wrap"><table><thead><tr><th>Teacher</th><th>Email</th><th>Section</th><th>Code</th><th>Subject</th></tr></thead><tbody>`;
+  d.records.forEach(x=>h+=`<tr><td>${x.teacher_name||"-"}</td><td>${x.teacher_email}</td><td>${x.section}</td><td>${x.subject_code}</td><td>${x.subject_name}</td></tr>`);
+  h+="</tbody></table></div>"; r.innerHTML=h;
+}
+
+// ── ADD STUDENT ──
+async function addStudent(){
+  const regno=document.getElementById("asReg").value.trim(), name=document.getElementById("asName").value.trim(),
+        email=document.getElementById("asEmail").value.trim(), school=document.getElementById("asSchoolS").value.trim(),
+        program=document.getElementById("asProgram").value, branch=document.getElementById("asBranchS").value,
+        year=document.getElementById("asYearS").value, semester=document.getElementById("asSemS").value,
+        section=document.getElementById("asSectionS").value, password=document.getElementById("asPass").value.trim()||regno;
+  if(!regno||!name||!branch||!year||!semester||!section){showMsg("asStudMsg","Fill all required fields","err");return;}
+  const d=await(await fetch("http://localhost:5000/add-student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({regno,name,email,school,program,branch,year,semester,section,password})})).json();
+  if(d.success){showMsg("asStudMsg","✅ Student added!","ok");document.querySelectorAll("#p-add-student input, #p-add-student select").forEach(e=>{if(e.type!=="button") e.value="";});}
+  else showMsg("asStudMsg","❌ Failed. Student may already exist.","err");
+}
+
+// ── DELETE STUDENT ──
+async function deleteStudent(){
+  const regno=document.getElementById("dsReg").value.trim();
+  if(!regno){showMsg("dsMsg","Enter Reg No","err");return;}
+  if(!confirm(`Delete student ${regno}? This cannot be undone.`)) return;
+  const d=await(await fetch("http://localhost:5000/delete-student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({regno})})).json();
+  if(d.success){showMsg("dsMsg","✅ Deleted successfully.","ok");document.getElementById("dsReg").value="";}
+  else showMsg("dsMsg","❌ Not found or failed.","err");
+}
+
+// ── UPLOAD TIDs ──
+let parsedTIDs=[];
+function previewTIDs(){
+  const file=document.getElementById("tidFile").files[0];
+  if(!file){alert("Select a file");return;}
+  const parse=rows=>{
+    parsedTIDs=[];
+    rows.forEach((r,i)=>{
+      const email=r[0]?r[0].toString().trim():"", tid=r[1]?r[1].toString().trim():"";
+      if(i===0&&(!email.includes("@")))return;
+      if(email&&tid) parsedTIDs.push({email,tid});
+    });
+    if(!parsedTIDs.length){alert("No valid rows");return;}
+    let h=`<div style="margin:10px 0;color:#7ec8ff;font-size:13px;">${parsedTIDs.length} row(s)</div><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Email</th><th>TID</th></tr></thead><tbody>`;
+    parsedTIDs.forEach((r,i)=>h+=`<tr><td>${i+1}</td><td>${r.email}</td><td>${r.tid}</td></tr>`);
+    h+="</tbody></table></div>";
+    document.getElementById("tidPreview").innerHTML=h;
+    document.getElementById("tidSaveBtn").style.display="block";
+  };
+  const name=file.name.toLowerCase();
+  if(name.endsWith(".xlsx")||name.endsWith(".xls")){
+    const r=new FileReader();r.onload=e=>{const wb=XLSX.read(new Uint8Array(e.target.result),{type:"array"});parse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1}));};r.readAsArrayBuffer(file);
+  }else{const r=new FileReader();r.onload=e=>parse(e.target.result.split("\n").filter(l=>l.trim()).map(l=>l.split(",").map(c=>c.trim())));r.readAsText(file);}
+}
+async function saveTIDs(){
+  const d=await(await fetch("http://localhost:5000/upload-tids",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows:parsedTIDs})})).json();
+  if(d.success){showMsg("tidMsg",`✅ ${d.inserted} saved, ${d.skipped} skipped.`,"ok");document.getElementById("tidSaveBtn").style.display="none";document.getElementById("tidPreview").innerHTML="";parsedTIDs=[];}
+  else showMsg("tidMsg","❌ Error","err");
+}
+
+// ── SET COURSE ──
+let scData={};
+function scProceed(){
+  const branch=document.getElementById("scBranch").value,year=document.getElementById("scYear").value,
+        sem=document.getElementById("scSemester").value,section=document.getElementById("scSection").value;
+  if(!branch||!year||!sem||!section){alert("Select all fields");return;}
+  scData={school:document.getElementById("scSchool").value.trim(),branch,year,semester:sem,section};
+  document.getElementById("scClassInfo").innerText=`${branch} | ${year} | ${sem} | ${section}`;
+  document.getElementById("scFilterSection").style.display="none";
+  document.getElementById("scSubjectSection").style.display="block";
+}
+function scAddRow(){
+  const row=document.createElement("div"); row.className="subject-row";
+  row.innerHTML=`<input type="text" placeholder="Subject Code"><input type="text" placeholder="Subject Name"><button class="remove-btn" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById("scSubjectList").appendChild(row);
+}
+async function scSave(){
+  const rows=document.querySelectorAll("#scSubjectList .subject-row");
+  const subjects=[]; rows.forEach(r=>{const ins=r.querySelectorAll("input");const code=ins[0].value.trim(),name=ins[1].value.trim();if(code&&name)subjects.push({code,name});});
+  if(!subjects.length){alert("Add at least one subject");return;}
+  const d=await(await fetch("http://localhost:5000/set-course-subject",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...scData,subjects})})).json();
+  if(d.success) showMsg("scMsg","✅ Subjects saved!","ok"); else showMsg("scMsg","❌ Failed","err");
+}
+
+// ── VIEW SUBJECTS ──
+async function viewSubjects(){
+  const branch=document.getElementById("vsBranch").value, semester=document.getElementById("vsSemester").value;
+  if(!branch||!semester){alert("Select branch and semester");return;}
+  const d=await(await fetch("http://localhost:5000/get-subjects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({branch,semester})})).json();
+  const r=document.getElementById("vsResult");
+  if(!d.length){r.innerHTML="<p style='color:#aaa;font-size:13px;margin-top:10px;'>No subjects found.</p>";return;}
+  let h=`<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Code</th><th>Subject Name</th></tr></thead><tbody>`;
+  d.forEach((s,i)=>h+=`<tr><td>${i+1}</td><td>${s.code}</td><td>${s.name}</td></tr>`);
+  h+="</tbody></table></div>"; r.innerHTML=h;
+}
+
+// ── CHANGE PASSWORD ──
+async function changeAdminPass(){
+  const old=document.getElementById("cpOld").value, np=document.getElementById("cpNew").value, cp=document.getElementById("cpConfirm").value;
+  if(!old||!np||!cp){showMsg("cpMsg","Fill all fields","err");return;}
+  if(np!==cp){showMsg("cpMsg","Passwords do not match","err");return;}
+  const d=await(await fetch("http://localhost:5000/change-admin-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({oldPass:old,newPass:np})})).json();
+  if(d.success) showMsg("cpMsg","✅ Password changed!","ok"); else showMsg("cpMsg","❌ Incorrect current password","err");
+}
+</script>
+</body>
+</html>

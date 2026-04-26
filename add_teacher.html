@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Teachers</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        /* Wide container for this page */
+        .wide-container {
+            width: 90%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+
+        .preview-wrap {
+            overflow-x: auto;
+            margin-top: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+            color: white;
+            table-layout: fixed;
+        }
+
+        .preview-table th {
+            background: #0575e6;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 14px;
+            border: none;
+            white-space: nowrap;
+        }
+
+        /* Column widths */
+        .preview-table th:nth-child(1),
+        .preview-table td:nth-child(1) { width: 50px; }
+
+        .preview-table th:nth-child(2),
+        .preview-table td:nth-child(2) { width: 200px; }
+
+        .preview-table th:nth-child(3),
+        .preview-table td:nth-child(3) { width: 300px; }
+
+        .preview-table th:nth-child(4),
+        .preview-table td:nth-child(4) { width: 130px; }
+
+        .preview-table td {
+            padding: 10px 15px;
+            text-align: left;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            word-break: break-word;
+            white-space: normal;
+        }
+
+        .preview-table tr:nth-child(even) td {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .preview-table tr:hover td {
+            background: rgba(5,117,230,0.2);
+        }
+
+        .count-badge {
+            display: inline-block;
+            background: rgba(5,117,230,0.3);
+            border: 1px solid #0575e6;
+            color: #aaa;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin: 12px 0;
+        }
+
+        .wide-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .wide-container input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            font-size: 14px;
+        }
+
+        .wide-container button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            background: linear-gradient(to right, #00f260, #0575e6);
+            color: white;
+            transition: 0.3s ease;
+        }
+
+        .wide-container button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+
+        .wide-container .back-btn {
+            background: transparent;
+            border: 1px solid #555;
+            color: #aaa;
+        }
+
+        .wide-container .back-btn:hover {
+            background: rgba(255,255,255,0.05);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Add Teachers</h1>
+    <div class="wide-container">
+
+        <div class="info-box">
+            Upload a <b>CSV</b> or <b>Excel (.xlsx)</b> file with 2 columns: <b>Name, Email</b><br>
+            Example row: <code>John Doe, johndoe@college.com</code><br>
+            Password will be set automatically as <b>first 5 letters of email</b>.
+        </div>
+
+        <input type="file" id="uploadFile" accept=".csv,.txt,.xlsx,.xls"><br><br>
+        <button onclick="previewFile()">Preview</button>
+
+        <div id="previewContainer"></div>
+
+        <button id="saveBtn" style="display:none;" onclick="saveTeachers()">Save All Teachers</button>
+        <p id="msg" style="margin-top:10px; text-align:center;"></p>
+        <br>
+        <button class="back-btn" onclick="window.location.href='teacher_menu.html'">Back</button>
+    </div>
+</div>
+<script>
+if(sessionStorage.getItem("adminLoggedIn") !== "true") window.location.href = "admin_login.html";
+
+let parsedTeachers = [];
+
+function previewFile(){
+    const file = document.getElementById("uploadFile").files[0];
+    if(!file){ alert("Please select a file"); return; }
+
+    const fileName = file.name.toLowerCase();
+
+    if(fileName.endsWith(".xlsx") || fileName.endsWith(".xls")){
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try{
+                const data     = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: "array" });
+                const sheetName= workbook.SheetNames[0];
+                const sheet    = workbook.Sheets[sheetName];
+                const rows     = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+                parsedTeachers = [];
+                rows.forEach((row, index) => {
+                    if(index === 0 && row[0] && row[0].toString().toLowerCase().includes("name")) return;
+                    const name  = row[0] ? row[0].toString().trim() : "";
+                    const email = row[1] ? row[1].toString().trim() : "";
+                    if(name && email) parsedTeachers.push({ name, email });
+                });
+                showPreview();
+            }catch(err){
+                alert("Error reading Excel file. Make sure columns are Name and Email.");
+            }
+        };
+        reader.readAsArrayBuffer(file);
+
+    } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const lines = e.target.result.split("\n").filter(l => l.trim());
+            parsedTeachers = [];
+            lines.forEach((line, index) => {
+                if(index === 0 && line.toLowerCase().includes("name")) return;
+                const parts = line.split(",");
+                if(parts.length >= 2){
+                    const name  = parts[0].trim();
+                    const email = parts[1].trim();
+                    if(name && email) parsedTeachers.push({ name, email });
+                }
+            });
+            showPreview();
+        };
+        reader.readAsText(file);
+    }
+}
+
+function showPreview(){
+    const msg = document.getElementById("msg");
+    if(parsedTeachers.length === 0){
+        alert("No valid data found. Make sure columns are Name and Email.");
+        return;
+    }
+
+    let html = `<div class="count-badge">📋 ${parsedTeachers.length} teacher(s) found</div>`;
+
+    html += `
+        <div class="preview-wrap">
+            <table class="preview-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Auto Password</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+    parsedTeachers.forEach((t, i) => {
+        html += `<tr>
+            <td>${i + 1}</td>
+            <td>${t.name}</td>
+            <td>${t.email}</td>
+            <td>${t.email.substring(0, 5)}</td>
+        </tr>`;
+    });
+
+    html += `</tbody></table></div>`;
+
+    document.getElementById("previewContainer").innerHTML = html;
+    document.getElementById("saveBtn").style.display = "block";
+    msg.innerText = "";
+}
+
+async function saveTeachers(){
+    const msg = document.getElementById("msg");
+    if(parsedTeachers.length === 0){ alert("No data to save"); return; }
+
+    const res  = await fetch("http://localhost:5000/bulk-add-teachers", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ teachers: parsedTeachers })
+    });
+    const data = await res.json();
+
+    if(data.success){
+        msg.style.color = "#00e676";
+        msg.innerText   = `✅ ${data.count} teacher(s) added successfully!`;
+        document.getElementById("saveBtn").style.display = "none";
+        document.getElementById("previewContainer").innerHTML = "";
+        document.getElementById("uploadFile").value = "";
+        parsedTeachers = [];
+    } else {
+        msg.style.color = "#ff1744";
+        msg.innerText   = "❌ Failed to save. Some teachers may already exist.";
+    }
+}
+</script>
+</body>
+</html>

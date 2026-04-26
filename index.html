@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OUTR — Student Attendance Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            background: linear-gradient(135deg, #0d1b2e, #1a3050);
+            min-height: 100vh;
+            font-family: 'Poppins', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* ── MAIN CONTENT AREA ── */
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: stretch;
+            height: 100vh;
+        }
+
+        /* ── LEFT SIDE — CAMPUS PHOTO  60% ── */
+        .campus-side {
+            width: 60%;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .campus-side img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            filter: brightness(0.75);
+        }
+        .campus-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, rgba(0,0,0,0.1), rgba(13,27,46,0.65));
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 36px 40px;
+        }
+        .campus-overlay h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+            margin-bottom: 8px;
+        }
+        .campus-overlay p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.82);
+            text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+            max-width: 380px;
+            line-height: 1.6;
+        }
+
+        /* ── RIGHT SIDE — 40%  ── */
+        .login-side {
+            width: 40%;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(22px);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* ── COLLEGE LOGO + NAME SECTION (top of right panel) ── */
+        .college-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 28px 32px 22px;
+            background: rgba(0,0,0,0.30);
+            border-bottom: 1px solid rgba(5,117,230,0.35);
+        }
+        .college-header img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.25);
+        }
+        .college-header h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+            text-align: center;
+            letter-spacing: 0.4px;
+            line-height: 1.3;
+        }
+        .college-header p {
+            font-size: 12.5px;
+            color: #7ec8ff;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        /* ── LOGIN FORM AREA ── */
+        .login-form-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 32px 36px;
+        }
+        .login-side h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+        .login-side .sub {
+            font-size: 13px;
+            color: #aaa;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        /* ── ROLE BUTTONS ── */
+        .role-btn {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.06);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            text-align: left;
+        }
+        .role-btn:hover {
+            transform: translateX(5px);
+            background: rgba(5,117,230,0.22);
+            border-color: #0575e6;
+            box-shadow: 0 4px 20px rgba(5,117,230,0.25);
+        }
+        .role-btn .icon {
+            font-size: 28px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+        .role-btn.admin .icon   { background: rgba(255,152,0,0.18); }
+        .role-btn.teacher .icon { background: rgba(0,230,118,0.15); }
+        .role-btn.student .icon { background: rgba(5,117,230,0.18); }
+        .role-btn .btn-text span {
+            display: block;
+            font-size: 11px;
+            font-weight: 400;
+            color: #aaa;
+            margin-top: 2px;
+        }
+        .role-btn:hover .btn-text span { color: #7ec8ff; }
+
+        .divider {
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin: 20px 0;
+        }
+        .register-link {
+            text-align: center;
+            font-size: 13px;
+            color: #aaa;
+        }
+        .register-link a {
+            color: #00c6ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .register-link a:hover { color: #0575e6; }
+
+        /* ── FOOTER ── */
+        .footer-band {
+            background: rgba(0,0,0,0.35);
+            border-top: 1px solid rgba(255,255,255,0.07);
+            padding: 10px 40px;
+            text-align: center;
+            font-size: 11.5px;
+            color: rgba(255,255,255,0.4);
+            flex-shrink: 0;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            .main-content { flex-direction: column; height: auto; }
+            .campus-side  { width: 100%; height: 220px; }
+            .login-side   { width: 100%; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); }
+            .college-header h1 { font-size: 17px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── MAIN AREA ── -->
+    <div class="main-content">
+
+        <!-- LEFT — Campus Photo 60% -->
+        <div class="campus-side">
+            <img src="images/QT-odisha_1.png" alt="Campus">
+            <div class="campus-overlay">
+                <h2>Student Attendance Management System</h2>
+                <p>A smart, role-based attendance platform for faculty and students of OUTR — tracking presence, generating reports, and ensuring academic accountability.</p>
+            </div>
+        </div>
+
+        <!-- RIGHT — Login Panel 40% -->
+        <div class="login-side">
+
+            <!-- College Logo + Name at top of right panel -->
+            <div class="college-header">
+                <img src="images/logo_4.png" alt="Logo">
+                <h1>Odisha University of Technology and Research</h1>
+                <p>Bhubaneswar, Odisha </p>
+            </div>
+
+            <!-- Login Form Area -->
+            <div class="login-form-area">
+                <h2>Welcome to SAMS</h2>
+                <p class="sub">Select your role to continue</p>
+
+                <button class="role-btn admin" onclick="window.location.href='admin_login.html'">
+                    <div class="icon">🛡️</div>
+                    <div class="btn-text">
+                        Admin
+                        <span>Manage teachers, students &amp; subjects</span>
+                    </div>
+                </button>
+
+                <button class="role-btn teacher" onclick="window.location.href='teacher_login.html'">
+                    <div class="icon">👩‍🏫</div>
+                    <div class="btn-text">
+                        Teacher
+                        <span>Mark attendance &amp; view reports</span>
+                    </div>
+                </button>
+
+                <button class="role-btn student" onclick="window.location.href='student_login.html'">
+                    <div class="icon">🎓</div>
+                    <div class="btn-text">
+                        Student
+                        <span>View your attendance dashboard</span>
+                    </div>
+                </button>
+
+                <hr class="divider">
+
+                <p class="register-link">
+                    New student? &nbsp;<a href="student_register.html">Register here →</a>
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <div class="footer-band">
+        © 2026 Odisha University of Technology and Research, Bhubaneswar &nbsp;|&nbsp; Student Attendance Management System
+    </div>
+
+</body>
+</html>

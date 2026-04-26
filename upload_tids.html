@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Student TIDs</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        .wide-container {
+            width: 90%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+        .info-box {
+            background: rgba(5,117,230,0.15);
+            border: 1px solid rgba(5,117,230,0.4);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            color: #cce4ff;
+            font-size: 13.5px;
+            line-height: 1.7;
+        }
+        .info-box code {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 12.5px;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.07);
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .btn-row button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            background: linear-gradient(to right, #00f260, #0575e6);
+            color: white;
+            transition: 0.3s;
+        }
+        .btn-row button:hover { transform: scale(1.02); box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+        .btn-row .back-btn {
+            background: transparent;
+            border: 1px solid #555;
+            color: #aaa;
+        }
+        .btn-row .back-btn:hover { background: rgba(255,255,255,0.05); color: white; }
+
+        /* Save button — hidden until preview done */
+        #saveBtn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            background: linear-gradient(to right, #f7971e, #ffd200);
+            color: #111;
+            font-weight: bold;
+            transition: 0.3s;
+            display: none;
+        }
+        #saveBtn:hover { transform: scale(1.02); box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+
+        /* Preview table */
+        .preview-wrap {
+            overflow-x: auto;
+            margin-top: 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: white;
+            background: transparent;
+        }
+        .preview-table th {
+            background: #0575e6;
+            padding: 10px 14px;
+            font-size: 13px;
+            text-align: left;
+        }
+        .preview-table td {
+            padding: 9px 14px;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .preview-table tr:nth-child(even) td { background: rgba(255,255,255,0.04); }
+        .preview-table tr:hover td { background: rgba(5,117,230,0.15); }
+
+        #msg { margin-top: 14px; text-align: center; font-size: 14px; }
+        .count-badge {
+            display: inline-block;
+            background: rgba(5,117,230,0.25);
+            border: 1px solid #0575e6;
+            border-radius: 6px;
+            padding: 4px 12px;
+            font-size: 13px;
+            color: #7ec8ff;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Upload Student TIDs</h1>
+    <div class="wide-container">
+
+        <div class="info-box">
+            Upload an <b>Excel (.xlsx)</b> or <b>CSV</b> file with exactly <b>2 columns</b>:<br>
+            &nbsp;&nbsp;Column A → <code>Email</code> &nbsp;|&nbsp; Column B → <code>Transaction ID</code><br><br>
+            Example row: &nbsp;<code>student@outr.ac.in</code> &nbsp;|&nbsp; <code>TXN202500123</code><br><br>
+            ⚠ The first row can be a header (it will be skipped automatically).<br>
+            ⚠ A student can only register if their <b>Email + TID pair</b> exactly matches a row in this file.
+        </div>
+
+        <input type="file" id="uploadFile" accept=".xlsx,.xls,.csv,.txt">
+        <br>
+        <div class="btn-row">
+            <button onclick="previewFile()">📋 Preview</button>
+            <button class="back-btn" onclick="window.location.href='student_menu.html'">Back</button>
+        </div>
+
+        <div id="previewContainer"></div>
+        <button id="saveBtn" onclick="saveTIDs()">💾 Save All TIDs to Database</button>
+        <p id="msg"></p>
+
+    </div>
+</div>
+<script>
+if(sessionStorage.getItem("adminLoggedIn") !== "true") window.location.href = "admin_login.html";
+
+let parsedRows = [];
+
+function previewFile(){
+    const file = document.getElementById("uploadFile").files[0];
+    if(!file){ alert("Please select a file first."); return; }
+
+    parsedRows = [];
+    const name = file.name.toLowerCase();
+
+    if(name.endsWith(".xlsx") || name.endsWith(".xls")){
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try{
+                const data  = new Uint8Array(e.target.result);
+                const wb    = XLSX.read(data, { type: "array" });
+                const sheet = wb.Sheets[wb.SheetNames[0]];
+                const rows  = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                parseRows(rows);
+            }catch(err){
+                alert("Error reading Excel file. Please check the format.");
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    } else {
+        // CSV / plain text
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const lines = e.target.result.split("\n").map(l => l.trim()).filter(l => l);
+            const rows  = lines.map(l => l.split(",").map(c => c.trim()));
+            parseRows(rows);
+        };
+        reader.readAsText(file);
+    }
+}
+
+function parseRows(rows){
+    parsedRows = [];
+    rows.forEach((row, idx) => {
+        const email = row[0] ? row[0].toString().trim() : "";
+        const tid   = row[1] ? row[1].toString().trim() : "";
+        // Skip header row if first cell looks like a label
+        if(idx === 0 && (email.toLowerCase() === "email" || email.toLowerCase() === "email id" || !email.includes("@"))) return;
+        if(email && tid) parsedRows.push({ email, tid });
+    });
+
+    if(parsedRows.length === 0){
+        document.getElementById("previewContainer").innerHTML =
+            "<p style='color:#ff1744; margin-top:14px; text-align:center;'>No valid rows found. Check that Column A = Email and Column B = Transaction ID.</p>";
+        document.getElementById("saveBtn").style.display = "none";
+        return;
+    }
+
+    // Build preview table
+    let html = `<div class="count-badge">✅ ${parsedRows.length} valid row(s) found</div>
+    <div class="preview-wrap">
+        <table class="preview-table">
+            <thead><tr><th>#</th><th>Email</th><th>Transaction ID</th></tr></thead>
+            <tbody>`;
+    parsedRows.forEach((r, i) => {
+        html += `<tr><td>${i+1}</td><td>${r.email}</td><td>${r.tid}</td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+
+    document.getElementById("previewContainer").innerHTML = html;
+    document.getElementById("saveBtn").style.display = "block";
+    document.getElementById("msg").innerText = "";
+}
+
+async function saveTIDs(){
+    if(parsedRows.length === 0){ alert("Nothing to save."); return; }
+
+    const msgEl = document.getElementById("msg");
+    msgEl.style.color = "#aaa";
+    msgEl.innerText = "Saving...";
+    document.getElementById("saveBtn").disabled = true;
+
+    try{
+        const res  = await fetch("http://localhost:5000/upload-tids", {
+            method:  "POST",
+            headers: { "Content-Type": "application/json" },
+            body:    JSON.stringify({ rows: parsedRows })
+        });
+        const data = await res.json();
+        if(data.success){
+            msgEl.style.color = "#00e676";
+            msgEl.innerText = `✅ ${data.inserted} TID(s) saved successfully! ${data.skipped > 0 ? data.skipped + " skipped (already exist)." : ""}`;
+            document.getElementById("saveBtn").style.display = "none";
+            parsedRows = [];
+        } else {
+            msgEl.style.color = "#ff1744";
+            msgEl.innerText = "❌ Error saving TIDs. Please try again.";
+        }
+    }catch(err){
+        msgEl.style.color = "#ff1744";
+        msgEl.innerText = "❌ Server error. Make sure the server is running.";
+    }
+    document.getElementById("saveBtn").disabled = false;
+}
+</script>
+</body>
+</html>

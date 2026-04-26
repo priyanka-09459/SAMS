@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Student</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Delete Student</h1>
+    <div class="container">
+        <input type="text" id="regno" placeholder="Enter Registration Number"><br><br>
+        <p id="msg" style="color:red;"></p>
+        <button onclick="deleteStudent()">Delete Student</button>
+        <br><br>
+        <button class="back-btn" onclick="window.location.href='student_menu.html'">Back</button>
+    </div>
+</div>
+<script>
+if(sessionStorage.getItem("adminLoggedIn") !== "true") window.location.href="admin_login.html";
+
+async function deleteStudent(){
+    const regno = document.getElementById("regno").value.trim();
+    const msg   = document.getElementById("msg");
+    if(!regno){ msg.innerText="Enter Registration Number"; return; }
+    if(!confirm(`Are you sure you want to permanently delete student ${regno}? This cannot be undone.`)) return;
+    const res  = await fetch("http://localhost:5000/delete-student",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ regno })
+    });
+    const data = await res.json();
+    if(data.success){
+        msg.style.color = "green";
+        msg.innerText   = `Student ${regno} deleted successfully.`;
+        document.getElementById("regno").value = "";
+    } else {
+        msg.innerText = "Student not found or delete failed.";
+    }
+}
+</script>
+</body>
+</html>

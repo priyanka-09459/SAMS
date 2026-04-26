@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monthly Attendance Report</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .wide-container {
+            width: 95%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+        .wide-container select, .wide-container input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+        .wide-container button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            background: linear-gradient(to right, #00f260, #0575e6);
+            color: white;
+            transition: 0.3s ease;
+        }
+        .wide-container button:hover { transform: scale(1.02); box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
+        .wide-container .back-btn { background: transparent; border: 1px solid #555; color: #aaa; }
+        .wide-container .back-btn:hover { background: rgba(255,255,255,0.05); color: white; }
+        .wide-container .sec-btn {
+            background: rgba(5,117,230,0.3);
+            border: 1px solid #0575e6;
+            color: white;
+        }
+        .wide-container .sec-btn:hover { background: rgba(5,117,230,0.5); }
+
+        /* Tab buttons */
+        .tab-row {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0 10px 0;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.08);
+            color: #aaa;
+            transition: 0.2s;
+            margin: 0;
+            width: auto;
+        }
+        .tab-btn.active {
+            background: linear-gradient(to right, #0575e6, #00f260);
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Filters row */
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 10px 0;
+        }
+        .filter-row select, .filter-row input {
+            flex: 1;
+            margin: 0;
+        }
+        .filter-row button {
+            width: auto;
+            padding: 10px 20px;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; border-radius: 10px; margin-top: 15px; }
+        .dash-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+            color: white;
+            min-width: 650px;
+        }
+        .dash-table th {
+            background: #0575e6;
+            color: white;
+            padding: 11px 10px;
+            text-align: center;
+            font-size: 13px;
+            white-space: nowrap;
+            border: none;
+        }
+        .dash-table td {
+            padding: 10px;
+            text-align: center;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            color: white;
+            white-space: nowrap;
+        }
+        .dash-table td:nth-child(1),
+        .dash-table th:nth-child(1) { text-align:left; }
+        .dash-table td:nth-child(2),
+        .dash-table th:nth-child(2) { text-align:left; white-space:normal; min-width:130px; }
+        .dash-table tr:nth-child(odd) td  { background: rgba(255,255,255,0.02); }
+        .dash-table tr:nth-child(even) td { background: rgba(255,255,255,0.06); }
+        .dash-table tr:hover td { background: rgba(5,117,230,0.2); }
+
+        /* Progress bar */
+        .progress-bar-bg   { background:#333; border-radius:10px; height:10px; width:80px; margin:0 auto; }
+        .progress-bar-fill { background:#0575e6; height:10px; border-radius:10px; }
+        .eligible    { color: #00e676; font-weight: bold; }
+        .noteligible { color: #ff1744; font-weight: bold; }
+
+        .section-label {
+            color: #aaa;
+            font-size: 13px;
+            margin: 10px 0 4px 0;
+        }
+
+        #tabContent { display: none; }
+    </style>
+</head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Attendance Report</h1>
+    <div class="wide-container">
+
+        <!-- Step 1: Select Class -->
+        <h3 style="text-align:center; margin-bottom:15px;">Select Class</h3>
+
+        <select id="branch">
+            <option value="">Select Branch</option>
+            <option>Computer Science & Engineering</option>
+            <option>Computer Science (CS & AI/ML)</option>
+            <option>Information Technology</option>
+            <option>Mechanical Engineering</option>
+            <option>Electrical Engineering</option>
+            <option>Electronics & Communication Engineering</option>
+            <option>Civil Engineering</option>
+            <option>Biotechnology</option>
+            <option>Mathematics and Computing</option>
+            <option>MBA</option>
+        </select>
+
+        <select id="semester">
+            <option value="">Select Semester</option>
+            <option value="1st">1st Sem</option>
+            <option value="2nd">2nd Sem</option>
+            <option value="3rd">3rd Sem</option>
+            <option value="4th">4th Sem</option>
+            <option value="5th">5th Sem</option>
+            <option value="6th">6th Sem</option>
+            <option value="7th">7th Sem</option>
+            <option value="8th">8th Sem</option>
+        </select>
+
+        <select id="section">
+            <option value="">Select Section</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="NA">NA</option>
+        </select>
+
+        <select id="subject" style="display:none;">
+            <option value="">Select Subject</option>
+        </select>
+
+        <button onclick="loadClass()">Load Subjects</button>
+        <button id="genBtn" style="display:none;" onclick="generateReport()">Generate Report</button>
+
+        <!-- Step 2: Tabs appear after Generate Report -->
+        <div id="tabContent">
+            <hr style="border-color:#333; margin:20px 0;">
+
+            <!-- Tab Buttons -->
+            <div class="tab-row">
+                <button class="tab-btn active" id="tab1" onclick="showTab(1)">📊 Full Semester</button>
+                <button class="tab-btn"         id="tab2" onclick="showTab(2)">📅 Month Wise</button>
+                <button class="tab-btn"         id="tab3" onclick="showTab(3)">👤 Student Wise</button>
+            </div>
+
+            <!-- Tab 1: Full Semester -->
+            <div id="panel1">
+                <div id="semesterReport"><p style="color:#aaa; text-align:center;">Loading...</p></div>
+            </div>
+
+            <!-- Tab 2: Month Wise -->
+            <div id="panel2" style="display:none;">
+                <p class="section-label">Select Month (only months with attendance)</p>
+                <div class="filter-row">
+                    <select id="monthDropdown">
+                        <option value="">-- Select Month --</option>
+                    </select>
+                    <button onclick="loadMonthReport()" style="width:auto; padding:10px 20px; margin:0;">View</button>
+                </div>
+                <div id="monthReport"></div>
+            </div>
+
+            <!-- Tab 3: Student Wise -->
+            <div id="panel3" style="display:none;">
+                <p class="section-label">Enter Student Registration Number</p>
+                <div class="filter-row">
+                    <input type="text" id="studentRegno" placeholder="e.g. 23110791">
+                    <button onclick="loadStudentReport()" style="width:auto; padding:10px 20px; margin:0;">View</button>
+                </div>
+                <div id="studentReport"></div>
+            </div>
+        </div>
+
+        <br>
+        <button class="back-btn" onclick="window.location.href='teacher_dashboard.html'">Back</button>
+    </div>
+</div>
+<script>
+const teacherEmail = sessionStorage.getItem("teacherEmail");
+if(!teacherEmail) window.location.href = "teacher_login.html";
+
+let currentClass = {};
+
+// ── STEP 1: Load assigned subjects for selected class ────
+async function loadClass(){
+    const branch   = document.getElementById("branch").value;
+    const semester = document.getElementById("semester").value;
+    const section  = document.getElementById("section").value;
+    if(!branch || !semester || !section){ alert("Please select Branch, Semester and Section"); return; }
+
+    const subjectSel = document.getElementById("subject");
+    subjectSel.innerHTML = `<option value="">Loading subjects...</option>`;
+    subjectSel.style.display = "block";
+    document.getElementById("genBtn").style.display = "none";
+    document.getElementById("tabContent").style.display = "none";
+
+    try{
+        const res  = await fetch("http://localhost:5000/get-teacher-subjects-filtered", {
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({ email: teacherEmail, branch, semester })
+        });
+        const data = await res.json();
+
+        if(!data.subjects || data.subjects.length === 0){
+            subjectSel.innerHTML = `<option value="">No subjects assigned for this class</option>`;
+            return;
+        }
+
+        subjectSel.innerHTML = `<option value="">-- Select Subject --</option>`;
+        data.subjects.forEach(s => {
+            subjectSel.innerHTML += `<option value="${s.subject_code}" data-name="${s.subject_name}">${s.subject_name} (${s.subject_code})</option>`;
+        });
+        document.getElementById("genBtn").style.display = "block";
+    }catch(e){
+        subjectSel.innerHTML = `<option value="">Error loading subjects</option>`;
+    }
+}
+
+// ── STEP 2: Generate reports for selected subject ────────
+async function generateReport(){
+    const branch         = document.getElementById("branch").value;
+    const semester       = document.getElementById("semester").value;
+    const section        = document.getElementById("section").value;
+    const subjectSel     = document.getElementById("subject");
+    const subject_code   = subjectSel.value;
+    const subject_name   = subjectSel.selectedOptions[0]?.dataset.name || "";
+
+    if(!subject_code){ alert("Please select a subject"); return; }
+
+    currentClass = { branch, semester, section, subject_code, subject_name };
+    document.getElementById("tabContent").style.display = "block";
+
+    showTab(1);
+    loadSemesterReport();
+
+    // Load available months for this subject
+    const res   = await fetch("http://localhost:5000/get-attendance-months", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ branch, semester, section, subject_code })
+    });
+    const months = await res.json();
+    const dd = document.getElementById("monthDropdown");
+    dd.innerHTML = `<option value="">-- Select Month --</option>`;
+    months.forEach(m => {
+        dd.innerHTML += `<option value="${m.month_sort}">${m.month}</option>`;
+    });
+}
+
+function showTab(n){
+    [1,2,3].forEach(i => {
+        document.getElementById(`panel${i}`).style.display = i === n ? "block" : "none";
+        document.getElementById(`tab${i}`).classList.toggle("active", i === n);
+    });
+}
+
+// ── FULL SEMESTER REPORT ──────────────────────────────
+async function loadSemesterReport(){
+    const box = document.getElementById("semesterReport");
+    box.innerHTML = "<p style='color:#aaa; text-align:center;'>Loading...</p>";
+    const res  = await fetch("http://localhost:5000/class-semester-report", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify(currentClass)
+    });
+    const data = await res.json();
+    box.innerHTML = data.records.length === 0
+        ? "<p style='color:#aaa; text-align:center;'>No attendance records found.</p>"
+        : buildTable(data.records);
+}
+
+// ── MONTH WISE REPORT ─────────────────────────────────
+async function loadMonthReport(){
+    const month_sort = document.getElementById("monthDropdown").value;
+    if(!month_sort){ alert("Please select a month"); return; }
+    const box = document.getElementById("monthReport");
+    box.innerHTML = "<p style='color:#aaa; text-align:center;'>Loading...</p>";
+    const res  = await fetch("http://localhost:5000/class-month-report", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ ...currentClass, month_sort })
+    });
+    const data = await res.json();
+    box.innerHTML = data.records.length === 0
+        ? "<p style='color:#aaa; text-align:center;'>No records for this month.</p>"
+        : buildTable(data.records);
+}
+
+// ── STUDENT WISE REPORT ───────────────────────────────
+async function loadStudentReport(){
+    const regno = document.getElementById("studentRegno").value.trim();
+    if(!regno){ alert("Please enter registration number"); return; }
+    const box = document.getElementById("studentReport");
+    box.innerHTML = "<p style='color:#aaa; text-align:center;'>Loading...</p>";
+    const res  = await fetch("http://localhost:5000/student-wise-report", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ ...currentClass, regno })
+    });
+    const data = await res.json();
+    if(data.records.length === 0){
+        box.innerHTML = "<p style='color:#aaa; text-align:center;'>No records found for this student.</p>";
+        return;
+    }
+    const name = data.records[0].name;
+    box.innerHTML = `<p style="color:#ffd200; font-size:13px; margin-bottom:8px; font-weight:bold;">
+        Student: ${name} (${regno})</p>` + buildTable(data.records, true);
+}
+
+// ── TABLE BUILDER ─────────────────────────────────────
+function buildTable(records, hideRegno = false){
+    let html = `<div class="table-wrap"><table class="dash-table"><thead><tr>`;
+    if(!hideRegno) html += `<th>Reg No</th>`;
+    html += `<th>Name</th><th>Subject</th><th>Code</th><th>Present</th><th>Total</th><th>%</th><th>Progress</th><th>Status</th></tr></thead><tbody>`;
+
+    records.forEach(r => {
+        const cls = r.eligible === "Eligible" ? "eligible" : "noteligible";
+        const pct = Math.min(r.percentage, 100);
+        html += `<tr>`;
+        if(!hideRegno) html += `<td>${r.regno}</td>`;
+        html += `
+            <td>${r.name}</td>
+            <td>${r.subject}</td>
+            <td>${r.subject_code || "-"}</td>
+            <td>${r.present_count}</td>
+            <td>${r.total_classes}</td>
+            <td>${r.percentage}%</td>
+            <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div></td>
+            <td class="${cls}">${r.eligible}</td>
+        </tr>`;
+    });
+
+    html += `</tbody></table></div>`;
+    return html;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Give Attendance</title>
+    <link rel="stylesheet" href="style.css">
+    </head>
+<body>
+<div class="main-wrapper">
+    <h1 class="page-title">Mark Attendance</h1>
+    <div class="container">
+        <div class="info-box" id="infoBox"></div>
+
+        <div id="studentList"><p style="color:#aaa;">Loading students...</p></div>
+
+        <button onclick="markAll('Present')" style="margin-right:10px;">Mark All Present</button>
+        <button onclick="markAll('Absent')">Mark All Absent</button>
+        <br><br>
+        <button onclick="saveAttendance()">Save Attendance</button>
+
+        <!-- Individual student correction -->
+        <div class="individual-box">
+            <h3>Individual Student Correction (Optional)</h3>
+            <p style="color:#aaa;font-size:13px;">Use this if a student was missed or needs correction.</p>
+            <input type="text" id="indRegno" placeholder="Registration Number"><br><br>
+            <div style="display:flex; gap:30px; align-items:center; justify-content:center; margin:10px 0;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:white; font-size:14px;">
+                    <input type="radio" name="indStatus" value="Present" style="width:18px; height:18px; margin:0;"> Present
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:white; font-size:14px;">
+                    <input type="radio" name="indStatus" value="Absent" style="width:18px; height:18px; margin:0;"> Absent
+                </label>
+            </div><br>
+            <button onclick="saveIndividual()">Save Individual</button>
+        </div>
+
+        <br>
+        <button class="back-btn" onclick="window.location.href='modify_attendance.html'">Back</button>
+    </div>
+</div>
+<script>
+const params  = new URLSearchParams(window.location.search);
+const date    = params.get("date")     || new Date().toISOString().split("T")[0];
+const school  = params.get("school")  || "";
+const branch  = params.get("branch")  || "";
+const semester= params.get("semester")|| "";
+const section = params.get("section") || "";
+const subject = params.get("subject") || "";
+const code    = params.get("code")    || "";
+
+window.onload = () => {
+    if(!sessionStorage.getItem("teacherEmail")) window.location.href="teacher_login.html";
+    document.getElementById("infoBox").innerHTML =
+        `<b>Date:</b> ${date} &nbsp;|&nbsp; <b>Branch:</b> ${branch} &nbsp;|&nbsp;
+         <b>Semester:</b> ${semester} &nbsp;|&nbsp; <b>Section:</b> ${section} &nbsp;|&nbsp;
+         <b>Subject:</b> ${subject} (${code})`;
+    loadStudents();
+};
+
+async function loadStudents(){
+    const list = document.getElementById("studentList");
+    try{
+        const res  = await fetch(`http://localhost:5000/get-students?school=${encodeURIComponent(school)}&branch=${encodeURIComponent(branch)}&semester=${encodeURIComponent(semester)}&section=${encodeURIComponent(section)}`);
+        const data = await res.json();
+        if(data.students.length === 0){
+            list.innerHTML = "<p style='color:red;'>No students found for this class.</p>"; return;
+        }
+        let html = `<table><thead><tr><th>Reg No</th><th>Name</th><th>Attendance</th></tr></thead><tbody>`;
+        data.students.forEach(s => {
+            html += `<tr>
+                <td>${s.regno}</td>
+                <td>${s.name}</td>
+                <td class="radio-group">
+                    <label><input type="radio" name="${s.regno}" value="Present"> Present</label>
+                    <label><input type="radio" name="${s.regno}" value="Absent"> Absent</label>
+                </td>
+            </tr>`;
+        });
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+    }catch(e){
+        list.innerHTML = "<p style='color:red;'>Server error loading students.</p>";
+    }
+}
+
+function markAll(status){
+    document.querySelectorAll(`input[type='radio'][value='${status}']`).forEach(r => {
+        if(r.name !== "indStatus") r.checked = true;
+    });
+}
+
+async function saveAttendance(){
+    let attendance = [];
+    document.querySelectorAll("#studentList tbody tr").forEach(row => {
+        const regno  = row.cells[0].innerText.trim();
+        const status = document.querySelector(`input[name="${regno}"]:checked`);
+        if(status) attendance.push({ regno, status: status.value });
+    });
+    if(attendance.length === 0){ alert("No students to save"); return; }
+    const res  = await fetch("http://localhost:5000/save-attendance",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ attendance, date, subject, subject_code: code, semester, branch, section })
+    });
+    const data = await res.json();
+    if(data.success){
+        alert("Attendance saved successfully!");
+        window.location.href = "teacher_dashboard.html";
+    } else {
+        alert("Failed to save attendance.");
+    }
+}
+
+async function saveIndividual(){
+    const regno  = document.getElementById("indRegno").value.trim();
+    const status = document.querySelector("input[name='indStatus']:checked");
+    if(!regno){ alert("Enter registration number"); return; }
+    if(!status){ alert("Select Present or Absent"); return; }
+    const res  = await fetch("http://localhost:5000/save-individual-attendance",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ regno, status: status.value, date, subject, subject_code: code, semester, branch, section })
+    });
+    const data = await res.json();
+    if(data.success){
+        alert(`Attendance saved for ${regno}`);
+        document.getElementById("indRegno").value = "";
+    } else {
+        alert("Failed. Check registration number.");
+    }
+}
+</script>
+</body>
+</html>
